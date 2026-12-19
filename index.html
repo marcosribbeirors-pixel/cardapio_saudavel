@@ -1,6 +1,41 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+
+  <!-- Nome que aparece embaixo do ícone no iPhone -->
+<meta name="apple-mobile-web-app-title" content="Zero Açúcar">
+
+<!-- Faz o app abrir sem a barra do Safari (modo tela cheia) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- Ícone do balão / Tela de Início (fallback em emoji via canvas) -->
+<link id="apple-icon" rel="apple-touch-icon" sizes="180x180">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2310b981%22/><text y=%22.9em%22 font-size=%2268%22 x=%2214%22>🥑</text></svg>">
+
+<script>
+  // Gera automaticamente um PNG 180x180 para o iPhone reconhecer
+  (function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+
+    // Fundo verde esmeralda
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(0, 0, 180, 180);
+
+    // Emoji central (você pode trocar por 🍃, 💪, 🎯 ou outro)
+    ctx.font = '96px "Apple Color Emoji", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🥑', 90, 96);
+
+    document.getElementById('apple-icon').href = canvas.toDataURL('image/png');
+  })();
+</script>
+
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#059669">
