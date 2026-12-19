@@ -23,11 +23,11 @@
     .accordion-content {
       max-height: 0;
       overflow: hidden;
-      transition: max-height 0.28s ease-out;
+      transition: max-height 0.3s ease-out;
     }
     .accordion-item.open .accordion-content {
-      max-height: 500px;
-      transition: max-height 0.35s ease-in;
+      max-height: 3000px;
+      transition: max-height 0.45s ease-in;
     }
     .accordion-item.open .accordion-chevron {
       transform: rotate(180deg);
@@ -43,9 +43,8 @@
     }
     .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     /* Safe area para celulares com barra inferior */
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem); }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem); }
     .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-    /* Oculta scrollbar horizontal em filtros */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -63,7 +62,7 @@
           <h1 class="text-lg font-extrabold tracking-tight leading-tight">Plano de 15 Dias</h1>
         </div>
         <div class="text-right shrink-0">
-          <div id="header-progress-pill" class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1 rounded-full text-xs font-bold">
+          <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1 rounded-full text-xs font-bold">
             <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
             <span id="header-days-done">0/15 dias</span>
           </div>
@@ -94,7 +93,7 @@
         <!-- Banner de Status de Data (Pré-início / Pós-meta) -->
         <div id="date-status-banner" class="hidden rounded-2xl p-3.5 border shadow-sm"></div>
 
-        <!-- Seletor / Navegação entre dias -->
+        <!-- Navegação entre dias -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
           <button id="btn-prev-day" type="button" class="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition disabled:opacity-35 disabled:pointer-events-none" aria-label="Dia anterior">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -105,9 +104,7 @@
               <span id="current-day-badge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Dia 1</span>
               <span id="today-indicator" class="hidden text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Hoje</span>
             </div>
-            <select id="day-quick-select" class="mt-1 w-full max-w-[200px] text-center text-sm font-bold text-slate-800 bg-transparent border-0 focus:outline-none focus:ring-0 cursor-pointer" aria-label="Selecionar dia do plano">
-              <!-- Preenchido via JS -->
-            </select>
+            <select id="day-quick-select" class="mt-1 w-full max-w-[210px] text-center text-sm font-bold text-slate-800 bg-transparent border-0 focus:outline-none focus:ring-0 cursor-pointer" aria-label="Selecionar dia do plano"></select>
           </div>
 
           <button id="btn-next-day" type="button" class="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition disabled:opacity-35 disabled:pointer-events-none" aria-label="Próximo dia">
@@ -119,7 +116,7 @@
         <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-700 text-white p-4 shadow-md">
           <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10"></div>
           <div class="flex items-start justify-between gap-2 relative z-10">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Motivação do dia</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-200">Motivação do Dia</span>
             <button id="btn-new-quote" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1 rounded-full">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               Trocar
@@ -128,7 +125,7 @@
           <p id="daily-quote-text" class="mt-2 text-[14px] font-medium leading-relaxed text-white relative z-10"></p>
         </div>
 
-        <!-- Aviso de Dia Concluído (aparece ao marcar as 4 refeições) -->
+        <!-- Aviso de Dia Concluído -->
         <div id="day-completed-toast" class="hidden animate-pop rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center gap-3 shadow-sm">
           <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-lg">✓</div>
           <div>
@@ -143,51 +140,56 @@
             <h2 class="text-base font-extrabold text-slate-800">Refeições do Dia</h2>
             <span id="day-meals-count" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0/4 feitas</span>
           </div>
-
-          <!-- Lista de 4 refeições renderizada via JS -->
           <div id="meals-container" class="space-y-3"></div>
         </div>
 
-        <!-- Meta de Zero Açúcar Industrializado -->
+        <!-- Toggle Zero Açúcar Industrializado -->
         <button id="btn-toggle-sugar" type="button" class="w-full text-left bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3 active:scale-[0.99] transition">
           <div class="flex items-center gap-3">
             <div id="sugar-icon-box" class="w-11 h-11 rounded-2xl flex items-center justify-center bg-slate-100 text-slate-400 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             </div>
             <div>
-              <p class="text-sm font-bold text-slate-800">Zero Açúcar Industrializado</p>
+              <p class="text-sm font-bold text-slate-800">Zero Açúcar Industrializado hoje!</p>
               <p id="sugar-status-text" class="text-xs text-slate-500">Toque para confirmar o dia limpo</p>
             </div>
           </div>
           <span id="sugar-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">Pendente</span>
         </button>
 
-        <!-- Rastreador Rápido de Água -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-          <div class="flex items-center justify-between mb-3">
+        <!-- Rastreador Rápido de Água com botões +/- e barra visual -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-800">Hidratação do Dia</h2>
-              <p class="text-xs text-slate-500">Toque nos copos para registrar (250 ml cada)</p>
+              <h2 class="text-sm font-extrabold text-slate-800">Água do Dia</h2>
+              <p class="text-xs text-slate-500">Meta: 8 copos de 250 ml (2 litros)</p>
             </div>
-            <span id="water-count-label" class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">0 / 8 copos</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-water-minus" type="button" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-lg flex items-center justify-center active:scale-90 transition" aria-label="Remover 1 copo">−</button>
+              <span id="water-count-label" class="min-w-[44px] text-center text-sm font-extrabold text-sky-700">0/8</span>
+              <button id="btn-water-plus" type="button" class="w-9 h-9 rounded-xl bg-sky-600 text-white font-extrabold text-lg flex items-center justify-center active:scale-90 transition shadow-sm" aria-label="Adicionar 1 copo">+</button>
+            </div>
           </div>
-          <div id="water-grid" class="grid grid-cols-8 gap-1.5">
-            <!-- 8 copos clicáveis renderizados via JS -->
+
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
-          <p id="water-ml-label" class="text-[11px] text-slate-500 mt-2 text-right font-medium">Total: 0 ml / 2.000 ml</p>
+
+          <div id="water-grid" class="grid grid-cols-8 gap-1.5"></div>
+          <p id="water-ml-label" class="text-[11px] text-slate-500 text-right font-medium">Total: 0 ml / 2.000 ml</p>
         </div>
 
       </section>
 
       <!-- =========================================================
-           ABA 2: 15 DIAS (CALENDÁRIO E VISÃO GERAL)
+           ABA 2: 15 DIAS
       ========================================================== -->
       <section id="tab-calendar" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-base font-extrabold text-slate-800">Visão Geral dos 15 Dias</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Toque em qualquer dia para abrir o cardápio completo.</p>
+              <h2 class="text-base font-extrabold text-slate-800">Calendário de 15 Dias</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Toque em um dia para abrir o cardápio completo.</p>
             </div>
             <div class="text-right">
               <p id="cal-done-big" class="text-xl font-extrabold text-emerald-700 leading-none">0/15</p>
@@ -195,7 +197,6 @@
             </div>
           </div>
 
-          <!-- Filtros rápidos -->
           <div class="flex gap-2 mt-3 overflow-x-auto no-scrollbar pb-1">
             <button data-filter="all" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shrink-0">Todos</button>
             <button data-filter="done" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 shrink-0">Concluídos</button>
@@ -203,71 +204,136 @@
           </div>
         </div>
 
-        <div id="calendar-list" class="space-y-2.5">
-          <!-- Cards de cada dia renderizados via JS -->
+        <div id="calendar-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- =========================================================
+           ABA 3: PROGRESSO
+      ========================================================== -->
+      <section id="tab-progress" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-800">Progresso Geral</h2>
+              <p class="text-xs text-slate-500">Desafio de 19/12/2026 a 02/01/2027</p>
+            </div>
+            <span id="prog-percent-big" class="text-2xl font-extrabold text-emerald-700">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="prog-bar-big" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="prog-summary-text" class="text-xs text-slate-600 mt-2.5">0 de 15 dias completos (todas as 4 refeições marcadas).</p>
         </div>
 
-        <!-- Botão de reset discreto -->
-        <div class="pt-2 pb-4 text-center">
-          <button id="btn-open-reset-modal" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 underline underline-offset-2 transition">
-            Zerar todo o progresso salvo
+        <!-- Grid de Estatísticas -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Zero Açúcar</p>
+            <p id="stat-sugar-days" class="text-2xl font-extrabold text-emerald-700 mt-1">0/15</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">dias limpos</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Refeições</p>
+            <p id="stat-meals-done" class="text-2xl font-extrabold text-slate-800 mt-1">0/60</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">concluídas</p>
+          </div>
+          <div class="col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Média Diária de Água</p>
+              <p id="stat-water-avg" class="text-2xl font-extrabold text-sky-600 mt-1">0,0 copos</p>
+              <p id="stat-water-ml-avg" class="text-[11px] text-slate-500 mt-0.5">0 ml por dia registrado</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notas Pessoais Persistentes -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-800">Notas da Jornada</h3>
+            <span id="notes-saved-badge" class="text-[10px] font-semibold text-emerald-700 opacity-0 transition-opacity">Salvo ✓</span>
+          </div>
+          <textarea id="personal-notes" rows="3" placeholder="Anote como está se sentindo, lista de compras ou ajustes..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"></textarea>
+        </div>
+
+        <!-- Botão Reset -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Reiniciar desafio</p>
+            <p class="text-[11px] text-slate-500">Apaga check-ins, água e notas salvas.</p>
+          </div>
+          <button id="btn-open-reset-modal" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition">
+            Resetar dados
           </button>
         </div>
       </section>
 
       <!-- =========================================================
-           ABA 3: GUIA PRÁTICO (ACORDEÕES)
+           ABA 4: GUIA (BUSCA + 8 ACORDEÕES DETALHADOS)
       ========================================================== -->
       <section id="tab-guide" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-          <h2 class="text-base font-extrabold text-slate-800">Guia Prático</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Dicas rápidas para facilitar o preparo e manter o foco nos 15 dias.</p>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-800">Guia Completo</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pesquise ou abra os assuntos abaixo para consulta rápida.</p>
+          </div>
+          <!-- Busca rápida -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input id="guide-search" type="search" placeholder="Buscar: lentilha, grão-de-bico, jejum, azia..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+          </div>
         </div>
 
-        <div id="guide-accordions" class="space-y-2.5">
-          <!-- Acordeões renderizados via JS -->
-        </div>
+        <div id="guide-accordions" class="space-y-2.5"></div>
+        <p id="guide-empty" class="hidden text-center text-xs text-slate-500 bg-white rounded-2xl p-6 border border-slate-200/80">Nenhum tópico encontrado para essa busca.</p>
 
-        <!-- Dica de instalação PWA na tela inicial -->
+        <!-- Dica de instalação PWA -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Como instalar no celular</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Como adicionar à tela inicial</h3>
           <p class="text-xs text-emerald-900/90 mt-1.5 leading-relaxed">
-            <strong>Android (Chrome):</strong> toque nos 3 pontinhos no canto superior direito e escolha <em>"Adicionar à tela inicial"</em>.<br>
-            <strong>iPhone (Safari):</strong> toque no ícone de compartilhar e depois em <em>"Adicionar à Tela de Início"</em>.
+            <strong>Android (Chrome):</strong> toque nos 3 pontinhos e escolha <em>"Adicionar à tela inicial"</em>.<br>
+            <strong>iPhone (Safari):</strong> toque em compartilhar e depois em <em>"Adicionar à Tela de Início"</em>.
           </p>
         </div>
       </section>
 
     </main>
 
-    <!-- Barra de Navegação Inferior Fixa -->
+    <!-- Barra de Navegação Inferior Fixa (4 Abas) -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 nav-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-      <div class="grid grid-cols-3 h-16">
+      <div class="grid grid-cols-4 h-16">
         <button data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold transition" type="button">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span class="text-[11px]">Hoje</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[10px]">Hoje</span>
         </button>
 
         <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition" type="button">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span class="text-[11px]">15 Dias</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="text-[10px]">15 Dias</span>
+        </button>
+
+        <button data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition" type="button">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="text-[10px]">Progresso</span>
         </button>
 
         <button data-tab="guide" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition" type="button">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          <span class="text-[11px]">Guia</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[10px]">Guia</span>
         </button>
       </div>
     </nav>
 
-    <!-- Modal de Confirmação de Reset (sem usar confirm/alert nativos) -->
+    <!-- Modal de Confirmação de Reset (sem confirm/alert nativos) -->
     <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl p-5 max-w-xs w-full shadow-xl animate-pop">
-        <h3 class="text-base font-extrabold text-slate-800">Zerar progresso?</h3>
-        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Isso vai apagar todos os check-ins de refeições, copos de água e marcações de zero açúcar salvos neste aparelho.</p>
+        <h3 class="text-base font-extrabold text-slate-800">Zerar todo o progresso?</h3>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Isso apagará todos os check-ins de refeições, copos de água, marcações de zero açúcar e suas notas salvas neste aparelho.</p>
         <div class="flex gap-2 mt-4">
           <button id="btn-cancel-reset" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold active:scale-95 transition">Cancelar</button>
-          <button id="btn-confirm-reset" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold active:scale-95 transition">Sim, zerar</button>
+          <button id="btn-confirm-reset" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold active:scale-95 transition">Sim, resetar</button>
         </div>
       </div>
     </div>
@@ -281,34 +347,34 @@
       // =========================================================
       // 1. DADOS DO PLANO ALIMENTAR (19/12/2026 a 02/01/2027)
       // =========================================================
-      const STORAGE_KEY = 'plano_alimentar_15_dias_v1';
+      const STORAGE_KEY = 'plano_alimentar_15_dias_v2';
 
       const BREAKFAST_OPTIONS = [
         'Crepioca com ovo e farinha de aveia + frango desfiado ou queijo minas.',
         'Pão integral ou cuscuz nordestino com patê de sardinha e abacate.',
-        'Ovos mexidos com tomate, ervas e uma fruta da estação (mamão ou melão).'
+        'Ovos mexidos com abacate, tomate e ervas + fruta da estação (mamão ou melão).'
       ];
 
       const SNACK_OPTIONS = [
         'Frutas com aveia, chia ou linhaça.',
         'Mix de castanhas ou amendoim torrado sem sal.',
-        'Tâmaras (2-3 un.) ou chocolate caseiro com cacau 100%, óleo de coco e tâmara.',
+        'Tâmaras (2–3 un.) ou chocolate quente saudável com cacau 100%.',
         'Água, chás sem açúcar ou água de coco 100% integral.'
       ];
 
       const MEAL_PLAN = [
         { day: 1, dateISO: '2026-12-19', dateBR: '19/12', weekday: 'Sábado',
           lunch: 'Arroz integral, lentilha, peito de frango grelhado com cúrcuma, salada de rúcula com tomate.',
-          dinner: 'Patê de sardinha com abacate servido com torradas integrais ou cuscuz + salada verde.' },
+          dinner: 'Patê de sardinha com abacate com torradas integrais ou cuscuz + salada verde.' },
         { day: 2, dateISO: '2026-12-20', dateBR: '20/12', weekday: 'Domingo',
           lunch: 'Arroz integral, grão-de-bico cozido com páprica, bife bovino (patinho) acebolado, brócolis no vapor.',
           dinner: 'Omelete de 3 ovos com espinafre, tomate e sementes de abóbora + 1 fatia de abacate com limão.' },
         { day: 3, dateISO: '2026-12-21', dateBR: '21/12', weekday: 'Segunda',
           lunch: 'Arroz integral, ervilha partida refogada com alho, sobrecoxa de frango assada (sem pele), salada de pepino.',
-          dinner: 'Sopa cremosa de abóbora com frango desfiado e um fio de azeite de oliva.' },
+          dinner: 'Sopa cremosa de abóbora com frango desfiado e fio de azeite de oliva.' },
         { day: 4, dateISO: '2026-12-22', dateBR: '22/12', weekday: 'Terça',
           lunch: 'Arroz integral, lentilha, carne bovina moída com cenoura e vagem, salada de alface e beterraba ralada.',
-          dinner: 'Sardinha refogada com tomate e cebola (estilo vinagrete) acompanhada de cuscuz nordestino.' },
+          dinner: 'Sardinha refogada com tomate e cebola (vinagrete) com cuscuz nordestino.' },
         { day: 5, dateISO: '2026-12-23', dateBR: '23/12', weekday: 'Quarta',
           lunch: 'Arroz integral, soja em grão ou edamame, filé de frango em tiras com pimentão, couve refogada.',
           dinner: 'Salada completa: folhas verdes, grão-de-bico torrado na airfryer, ovo cozido, tomate-cereja e abacate.' },
@@ -317,7 +383,7 @@
           dinner: 'Crepioca salgada recheada com carne moída, tomate e orégano + salada de folhas.' },
         { day: 7, dateISO: '2026-12-25', dateBR: '25/12', weekday: 'Sexta',
           lunch: 'Arroz integral, lentilha, frango assado com alecrim, purê de batata-doce e salada verde.',
-          dinner: 'Sardinha com abacate amassado (tipo guacamole) com limão e coentro sobre fatias de pepino ou pão integral.' },
+          dinner: 'Sardinha com abacate amassado (tipo guacamole) com limão e coentro sobre pepino ou pão integral.' },
         { day: 8, dateISO: '2026-12-26', dateBR: '26/12', weekday: 'Sábado',
           lunch: 'Arroz integral, ervilha partida, iscas de carne bovina com brócolis e cebola, salada de cenoura.',
           dinner: 'Ovos mexidos com sardinha, tomate e cheiro-verde + 1 fruta cítrica (laranja ou acerola).' },
@@ -328,7 +394,7 @@
           lunch: 'Arroz integral, tremoço ou lentilha, bife bovino grelhado, couve-flor assada com alho.',
           dinner: 'Salada proteica com sardinha, batata-doce em cubos, ovos cozidos, cebola roxa e folhas.' },
         { day: 11, dateISO: '2026-12-29', dateBR: '29/12', weekday: 'Terça',
-          lunch: 'Arroz integral, ervilha, strogonoff saudável de frango (com creme de ricota ou leite de coco culinário), salada.',
+          lunch: 'Arroz integral, ervilha, strogonoff saudável de frango (creme de ricota ou leite de coco culinário), salada.',
           dinner: 'Carne bovina moída refogada com berinjela e tomate + 2 colheres de arroz integral.' },
         { day: 12, dateISO: '2026-12-30', dateBR: '30/12', weekday: 'Quarta',
           lunch: 'Arroz integral, lentilha, carne de panela desfiada, salada de chuchu com cenoura e salsinha.',
@@ -362,40 +428,225 @@
         'Parabéns pela caminhada! A meta de 15 dias se cumpre hoje, mas a sua saúde continua.'
       ];
 
+      // Conteúdo completo dos 8 acordões da aba Guia
       const GUIDE_ITEMS = [
         {
-          title: 'Frango desfiado (meal prep)',
-          body: 'Dura de <strong>3 a 4 dias na geladeira</strong> em pote hermético e até <strong>3 meses congelado</strong>. Cozinhe com tempero neutro (água, sal, alho, cebola e louro) e guarde 1 a 2 colheres do caldo em cada porção congelada para não ressecar.'
+          id: 'feijao',
+          title: '1. Alternativas ao Feijão',
+          html: `
+            <p class="mb-2">A <strong>lentilha</strong> é a substituta direta mais prática no dia a dia. Outras ótimas leguminosas:</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><strong>Lentilha:</strong> cozinha em 15–20 min, sem remolho obrigatório.</li>
+              <li><strong>Grão-de-bico:</strong> firme e versátil; exige remolho de 8–12h e pressão por ~20 min.</li>
+              <li><strong>Ervilha seca partida:</strong> forma caldo encorpado; 20–30 min de cozimento.</li>
+              <li><strong>Soja em grão:</strong> maior teor proteico da lista, ideal para saladas ou cozidos.</li>
+              <li><strong>Edamame (soja verde):</strong> leve e rápido — apenas 5 min em água fervente.</li>
+              <li><strong>Tremoço:</strong> rico em proteínas e fibras; vendido em conserva, basta dessalgar em água.</li>
+            </ul>
+            <p class="mt-2.5 bg-emerald-50 text-emerald-900 p-2.5 rounded-xl border border-emerald-100"><strong>Dica nutricional:</strong> combine sempre leguminosas com <strong>arroz integral</strong> para obter um equilíbrio completo de aminoácidos.</p>
+          `
         },
         {
-          title: 'Grãos e ervilha',
-          body: 'Deixe lentilha, grão-de-bico ou ervilha partida de molho por <strong>4 a 8 horas</strong> com um pouco de limão ou vinagre para reduzir fitatos e melhorar a absorção dos nutrientes. Prefira ervilha <strong>congelada ou partida seca</strong> em vez da enlatada.'
+          id: 'lentilha',
+          title: '2. Lentilha: Prós, Contras e Como Eliminar Fitatos',
+          html: `
+            <div class="space-y-2.5">
+              <div>
+                <p class="font-bold text-emerald-800">Prós</p>
+                <p>Preparo rápido, ~9 g de proteína por 100 g cozida, rica em ferro, folato (B9), potássio e magnésio. Garante saciedade, controle glicêmico e é muito versátil.</p>
+              </div>
+              <div>
+                <p class="font-bold text-amber-800">Contras</p>
+                <p>Pode causar gases (oligossacarídeos), contém antinutrientes (fitatos e taninos), tem ferro não-heme (precisa de vitamina C) e textura delicada (desmancha se passar do ponto).</p>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                <p class="font-bold text-slate-800 mb-1">Passo a passo para reduzir fitatos:</p>
+                <ol class="list-decimal pl-4 space-y-1">
+                  <li>Lave bem os grãos em água corrente.</li>
+                  <li>Deixe de molho em meio ácido: <strong>3 partes de água : 1 de lentilha</strong> + <strong>1 colher de sopa de limão ou vinagre</strong> por xícara seca.</li>
+                  <li>Aguarde <strong>4 a 8 horas</strong>.</li>
+                  <li>Descarte toda a água do remolho e enxágue bem.</li>
+                  <li>Cozinhe em água limpa por <strong>10 a 15 minutos</strong>.</li>
+                </ol>
+                <p class="mt-1.5 text-[11px] text-slate-500"><strong>Outras técnicas:</strong> germinação (2–3 dias) e vitamina C na refeição. Congelar não recupera os fitatos já eliminados.</p>
+              </div>
+              <div>
+                <p class="font-bold text-emerald-800">Suco de polpa sem açúcar ajuda?</p>
+                <p><strong>Sim!</strong> Prefira polpas ricas em vitamina C (<strong>acerola e caju são campeãs</strong>; também goiaba, maracujá, morango, laranja e abacaxi). Tome <strong>150–200 ml</strong> junto ou logo após a refeição, prepare na hora (a vitamina C oxida) e sempre sem açúcar.</p>
+              </div>
+            </div>
+          `
         },
         {
-          title: 'Café + cacau 100%',
-          body: 'Misture <strong>1 colher de chá de cacau 100%</strong> em um pouco de água quente ou leite de coco até virar uma pastinha antes de despejar o café sem açúcar. Evite tomar de estômago vazio se houver sensibilidade ou azia.'
+          id: 'grao-de-bico',
+          title: '3. Preparo do Grão-de-Bico e Cuidados',
+          html: `
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Remolho obrigatório:</strong> lave bem e deixe de molho por <strong>8 a 12 horas</strong> em água filtrada (3:1) com <strong>1 colher de sopa de limão ou vinagre</strong> por xícara seca (reduz fitatos e oligossacarídeos que causam gases).</li>
+              <li><strong>Descarte e enxágue:</strong> jogue fora toda a água do remolho e lave em água corrente.</li>
+              <li><strong>Cozimento:</strong> em água limpa na panela de pressão por <strong>15 a 20 minutos</strong> após pegar pressão (ou 40–50 min em panela comum), até ficar macio mas firme. Retire a espuma inicial se cozinhar destampado.</li>
+              <li><strong>Cuidados e armazenamento:</strong> dura <strong>3–4 dias na geladeira</strong> ou até <strong>3 meses congelado</strong> em porções. Seque bem os grãos antes de usar em saladas ou torrar na airfryer. Combine sempre com vitamina C (limão, tomate) para absorver melhor o ferro vegetal.</li>
+            </ul>
+          `
         },
         {
-          title: 'Absorção de ferro',
-          body: 'Após o almoço e o jantar, prefira frutas ricas em <strong>vitamina C</strong> (acerola, laranja, caju, goiaba, morango, abacaxi ou maracujá). Elas aumentam a absorção do ferro presente na carne e nos grãos.'
+          id: 'sardinha',
+          title: '4. Sardinha com Abacate e Café da Manhã',
+          html: `
+            <div class="space-y-2.5">
+              <div>
+                <p class="font-bold text-slate-800 mb-1">3 receitas rápidas (10 min):</p>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>Patê cremoso na torrada:</strong> 1 lata de sardinha escorrida, ½ abacate, suco de ½ limão, cebola roxa, cheiro-verde, sal, pimenta e pão integral.</li>
+                  <li><strong>Ovos mexidos com sardinha:</strong> 2–3 ovos, ½ lata de sardinha, 1 tomate picado, azeite e ervas.</li>
+                  <li><strong>Cuscuz nordestino:</strong> cuscuz quente + sardinha aquecida + vinagrete rápido (tomate, cebola, limão e azeite).</li>
+                </ul>
+              </div>
+              <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
+                <p class="font-bold text-emerald-900">Com ou sem espinha central?</p>
+                <p class="text-emerald-900/90 mt-0.5">É apenas questão de <strong>textura/paladar</strong>, não segurança (o cozimento industrial amolece). Retirar deixa mais liso; manter entrega cálcio biodisponível e fósforo (uma lata tem mais cálcio que um copo de leite). <em>Dica:</em> amasse bem no patê para sumir com a textura.</p>
+              </div>
+              <div>
+                <p class="font-bold text-slate-800">Conservação do patê:</p>
+                <p>Dura <strong>1 a 2 dias na geladeira</strong> em pote pequeno vedado com plástico-filme encostado diretamente na superfície (evita oxidação). Para 3–4 dias, guarde a sardinha temperada separada e amasse o abacate na hora.</p>
+              </div>
+            </div>
+          `
         },
         {
-          title: 'Alívio rápido para azia',
-          body: 'Beba água em pequenos goles; use bicarbonato apenas ocasionalmente (1/2 colher de chá em meio copo d\'água). Chás mornos sem açúcar (camomila, erva-doce, espinheira-santa) e banana madura ajudam. Não deite logo após comer e evite café, cacau e ácidos durante a crise.'
+          id: 'cafe',
+          title: '5. Opções de Café da Manhã Saudáveis',
+          html: `
+            <div class="space-y-2.5">
+              <ul class="list-disc pl-4 space-y-1">
+                <li><strong>Salgados e proteicos:</strong> ovos mexidos com abacate e tomate; crepioca proteica (ovo + goma de tapioca + chia opcional, com frango/queijo); cuscuz com ovos e queijo; pão integral levain com homus.</li>
+                <li><strong>Doces naturalmente (sem açúcar):</strong> mingau de aveia com banana e canela; iogurte natural integral (2 ingredientes) com frutas e sementes; panqueca de banana e aveia; vitamina cremosa de cacau (banana congelada, leite/leite de coco, cacau 100%, aveia, 1 tâmara opcional).</li>
+                <li><strong>Rápidos (&lt;5 min):</strong> overnight oats; ovos cozidos + fruta + castanhas; tâmaras recheadas com pasta de amendoim.</li>
+              </ul>
+              <div class="overflow-x-auto">
+                <table class="w-full text-[11px] border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                  <thead class="bg-emerald-700 text-white">
+                    <tr>
+                      <th class="p-1.5 text-left">Base proteica</th>
+                      <th class="p-1.5 text-left">Carboidrato c/ fibras</th>
+                      <th class="p-1.5 text-left">Gordura boa</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white">
+                    <tr class="border-t border-slate-200">
+                      <td class="p-1.5">Ovos, iogurte, queijos brancos, frango desfiado</td>
+                      <td class="p-1.5">Aveia, cuscuz, pão integral, frutas c/ casca</td>
+                      <td class="p-1.5">Abacate, azeite, castanhas, chia, pasta de amendoim</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: 'chocolate',
+          title: '6. Chocolate Quente Saudável (Sem Açúcar)',
+          html: `
+            <div class="space-y-2">
+              <div>
+                <p class="font-bold text-slate-800 mb-1">Ingredientes:</p>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>200 ml</strong> de leite ou bebida vegetal (leite de coco de caixinha pronto vai direto; leite de coco culinário deve ser diluído em água e aquecido suavemente para não talhar).</li>
+                  <li><strong>1 colher de sopa</strong> de cacau 100% em pó.</li>
+                  <li><strong>1 a 2 tâmaras</strong> sem caroço (ou ½ banana madura amassada).</li>
+                  <li>Pitada de <strong>canela</strong> e opcionalmente 1 colher de chá de amido de milho ou farelo de aveia para engrossar.</li>
+                </ul>
+              </div>
+              <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
+                <p class="font-bold text-amber-900">Preparo:</p>
+                <p class="text-amber-900/90 mt-0.5">Bata tudo no liquidificador ou mixer (se a tâmara estiver firme, deixe de molho em água morna por 10 min antes). Leve ao fogo baixo mexendo sempre até aquecer e ficar cremoso, sem deixar ferver forte.</p>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: 'jejum',
+          title: '7. Jejum de 3 Dias (72 horas)',
+          html: `
+            <div class="space-y-2.5">
+              <div>
+                <p class="font-bold text-emerald-800">Etapa 1 — Preparação (1–2 dias antes)</p>
+                <p>Reduza carboidratos refinados e açúcares, priorizando proteínas, gorduras boas e vegetais. Faça uma última refeição leve e nutritiva (ovos, abacate, legumes e folhas).</p>
+              </div>
+              <div>
+                <p class="font-bold text-emerald-800">Etapa 2 — Durante as 72h</p>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>Água:</strong> 2–3 L/dia conforme sede.</li>
+                  <li><strong>Eletrólitos essenciais:</strong> Sódio (pitada de sal ~¼ colher chá na água algumas vezes ao dia), Potássio e Magnésio (previnem câimbras, fadiga e queda de pressão).</li>
+                  <li><strong>Permitidos:</strong> café preto puro, chás naturais e água com gás (sempre sem açúcar/leite).</li>
+                  <li><strong>Rotina:</strong> caminhadas leves e priorizar sono.</li>
+                </ul>
+              </div>
+              <div class="overflow-x-auto">
+                <p class="font-bold text-emerald-800 mb-1">Etapa 3 — Quebra do jejum (Realimentação)</p>
+                <table class="w-full text-[11px] border-collapse border border-slate-200">
+                  <thead class="bg-emerald-700 text-white">
+                    <tr>
+                      <th class="p-1.5 text-left">Momento</th>
+                      <th class="p-1.5 text-left">O que consumir</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-t border-slate-200">
+                      <td class="p-1.5 font-semibold whitespace-nowrap">Hora 0</td>
+                      <td class="p-1.5">Caldo de ossos/legumes coado ou fruta aquosa pequena (melão/mamão)</td>
+                    </tr>
+                    <tr class="border-t border-slate-200 bg-slate-50">
+                      <td class="p-1.5 font-semibold whitespace-nowrap">1–2h depois</td>
+                      <td class="p-1.5">Proteína leve e gordura boa (1–2 ovos mexidos ou iogurte natural integral)</td>
+                    </tr>
+                    <tr class="border-t border-slate-200">
+                      <td class="p-1.5 font-semibold whitespace-nowrap">4–6h depois</td>
+                      <td class="p-1.5">Refeição normal em porção moderada</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 text-rose-900 p-2.5 rounded-xl">
+                <p class="font-bold">Contraindicações e alerta</p>
+                <p class="mt-0.5 text-[11px]">Evitar se diabetes (insulina/hipoglicemiantes), histórico de transtornos alimentares, gestantes, lactantes, baixo peso ou medicação contínua com comida. Interrompa se houver tontura persistente, confusão mental, palpitações, visão turva, náusea intensa ou fraqueza incapacitante. <em>Aviso informativo: consulte um profissional médico.</em></p>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: 'meal-prep',
+          title: '8. Preparo Prático, Café e Alívio para Azia',
+          html: `
+            <ul class="list-disc pl-4 space-y-2">
+              <li><strong>Frango desfiado para a semana:</strong> dura 3–4 dias na geladeira ou até 3 meses congelado em porções com 1–2 colheres do caldo do cozimento. Base neutra (água, sal, alho, cebola, louro) para temperar na hora.</li>
+              <li><strong>Ervilha (lata × congelada × seca):</strong> evite enlatada (açúcar escondido, excesso de sódio, menos vitaminas); prefira congelada ou seca partida. Se usar lata, leia o rótulo e lave bem em água corrente por 1 min.</li>
+              <li><strong>Café sem açúcar + Cacau 100%:</strong> energia estável (teobromina + magnésio suavizam a cafeína), foco e saciedade. Faça uma pastinha com 1 colher de chá (~5 g) de cacau + água quente/leite de coco antes de despejar o café. Evite em jejum se tiver azia e evite à noite.</li>
+              <li><strong>Alívio para azia:</strong> água em pequenos goles, bicarbonato (½ colher chá em ½ copo d'água, ocasional), chás calmantes (camomila, erva-doce, espinheira-santa), não deitar por 2–3h (dormir lado esquerdo). Alimentos que ajudam: banana madura, maçã/pera sem casca, aveia e gengibre leve. Evite café/cacau em jejum, ácidos, picantes, frituras e gás. Se frequente (&gt;2×/semana), procure médico.</li>
+            </ul>
+          `
         }
       ];
 
       // =========================================================
       // 2. ESTADO & PERSISTÊNCIA (localStorage)
       // =========================================================
+      function createInitialState() {
+        return { days: {}, notes: '' };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return { days: parsed.days || {}, notes: parsed.notes || '' };
+          }
         } catch (e) {
           console.warn('Erro ao ler localStorage:', e);
         }
-        return { days: {}, lastQuoteOffset: 0 };
+        return createInitialState();
       }
 
       function saveState() {
@@ -424,16 +675,30 @@
         return d.meals.breakfast && d.meals.lunch && d.meals.snack && d.meals.dinner;
       }
 
-      function countCompletedDays() {
-        let total = 0;
+      function computeStats() {
+        let completedDays = 0;
+        let sugarDays = 0;
+        let mealsDone = 0;
+        let totalWater = 0;
+        let daysWithWater = 0;
+
         for (let i = 1; i <= 15; i++) {
-          if (isDayComplete(i)) total++;
+          const d = getDayState(i);
+          const count = Object.values(d.meals).filter(Boolean).length;
+          mealsDone += count;
+          if (count === 4) completedDays++;
+          if (d.sugarFree) sugarDays++;
+          if (d.water > 0) {
+            totalWater += d.water;
+            daysWithWater++;
+          }
         }
-        return total;
+        const avgWater = daysWithWater > 0 ? totalWater / daysWithWater : 0;
+        const pct = Math.round((completedDays / 15) * 100);
+        return { completedDays, sugarDays, mealsDone, avgWater, pct };
       }
 
       let state = loadState();
-      let currentTab = 'today';
       let calendarFilter = 'all';
       let quoteOffset = 0;
 
@@ -457,12 +722,11 @@
       const todayISO = getTodayLocalISO();
       const startISO = MEAL_PLAN[0].dateISO; // 2026-12-19
       const endISO = MEAL_PLAN[MEAL_PLAN.length - 1].dateISO; // 2027-01-02
-
-      let realDayMatch = MEAL_PLAN.find(p => p.dateISO === todayISO);
+      const realDayMatch = MEAL_PLAN.find(p => p.dateISO === todayISO);
       let selectedDay = realDayMatch ? realDayMatch.day : (todayISO > endISO ? 15 : 1);
 
       // =========================================================
-      // 4. REFERÊNCIAS DE DOM
+      // 4. REFERÊNCIAS DOM
       // =========================================================
       const els = {
         headerDaysDone: document.getElementById('header-days-done'),
@@ -483,14 +747,29 @@
         sugarIconBox: document.getElementById('sugar-icon-box'),
         sugarStatusText: document.getElementById('sugar-status-text'),
         sugarPill: document.getElementById('sugar-pill'),
+        btnWaterMinus: document.getElementById('btn-water-minus'),
+        btnWaterPlus: document.getElementById('btn-water-plus'),
         waterCountLabel: document.getElementById('water-count-label'),
+        waterProgressBar: document.getElementById('water-progress-bar'),
         waterGrid: document.getElementById('water-grid'),
         waterMlLabel: document.getElementById('water-ml-label'),
         calDoneBig: document.getElementById('cal-done-big'),
         calendarList: document.getElementById('calendar-list'),
+        progPercentBig: document.getElementById('prog-percent-big'),
+        progBarBig: document.getElementById('prog-bar-big'),
+        progSummaryText: document.getElementById('prog-summary-text'),
+        statSugarDays: document.getElementById('stat-sugar-days'),
+        statMealsDone: document.getElementById('stat-meals-done'),
+        statWaterAvg: document.getElementById('stat-water-avg'),
+        statWaterMlAvg: document.getElementById('stat-water-ml-avg'),
+        personalNotes: document.getElementById('personal-notes'),
+        notesSavedBadge: document.getElementById('notes-saved-badge'),
+        guideSearch: document.getElementById('guide-search'),
         guideAccordions: document.getElementById('guide-accordions'),
+        guideEmpty: document.getElementById('guide-empty'),
         tabToday: document.getElementById('tab-today'),
         tabCalendar: document.getElementById('tab-calendar'),
+        tabProgress: document.getElementById('tab-progress'),
         tabGuide: document.getElementById('tab-guide'),
         resetModal: document.getElementById('reset-modal'),
         btnOpenResetModal: document.getElementById('btn-open-reset-modal'),
@@ -510,20 +789,19 @@
             <div>
               <p class="text-xs font-extrabold uppercase tracking-wide text-emerald-700">Contagem regressiva</p>
               <p class="text-sm font-bold mt-0.5">${label}</p>
-              <p class="text-[11px] text-emerald-800/80 mt-0.5">Início oficial em 19/12/2026. Você já pode explorar qualquer dia.</p>
+              <p class="text-[11px] text-emerald-800/80 mt-0.5">Início oficial em 19/12/2026.</p>
             </div>
             <button id="btn-jump-calendar" type="button" class="shrink-0 text-[11px] font-bold bg-emerald-700 text-white px-3 py-2 rounded-xl active:scale-95 transition">Ver dias</button>
           `;
           els.dateStatusBanner.classList.remove('hidden');
-          const jumpBtn = document.getElementById('btn-jump-calendar');
-          if (jumpBtn) jumpBtn.addEventListener('click', () => switchTab('calendar'));
+          document.getElementById('btn-jump-calendar')?.addEventListener('click', () => switchTab('calendar'));
         } else if (todayISO > endISO) {
-          const done = countCompletedDays();
+          const { completedDays } = computeStats();
           els.dateStatusBanner.className = 'rounded-2xl p-3.5 border border-amber-200 bg-amber-50 text-amber-900 shadow-sm';
           els.dateStatusBanner.innerHTML = `
             <p class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Meta encerrada (02/01/2027)</p>
-            <p class="text-sm font-bold mt-0.5">Você concluiu ${done} de 15 dias!</p>
-            <p class="text-[11px] text-amber-800/90 mt-0.5">O acesso aos 15 dias continua livre para repetir o plano quando quiser.</p>
+            <p class="text-sm font-bold mt-0.5">Você concluiu ${completedDays} de 15 dias!</p>
+            <p class="text-[11px] text-amber-800/90 mt-0.5">O plano segue livre para repetir quando quiser.</p>
           `;
           els.dateStatusBanner.classList.remove('hidden');
         } else {
@@ -537,13 +815,20 @@
         ).join('');
       }
 
-      function renderHeaderProgress() {
-        const done = countCompletedDays();
-        const pct = Math.round((done / 15) * 100);
-        els.headerDaysDone.textContent = `${done}/15 dias`;
-        els.overallPercent.textContent = `${pct}%`;
-        els.overallProgressBar.style.width = `${pct}%`;
-        els.calDoneBig.textContent = `${done}/15`;
+      function renderGlobalStats() {
+        const s = computeStats();
+        els.headerDaysDone.textContent = `${s.completedDays}/15 dias`;
+        els.overallPercent.textContent = `${s.pct}%`;
+        els.overallProgressBar.style.width = `${s.pct}%`;
+        els.calDoneBig.textContent = `${s.completedDays}/15`;
+
+        els.progPercentBig.textContent = `${s.pct}%`;
+        els.progBarBig.style.width = `${s.pct}%`;
+        els.progSummaryText.textContent = `${s.completedDays} de 15 dias completos (todas as 4 refeições marcadas).`;
+        els.statSugarDays.textContent = `${s.sugarDays}/15`;
+        els.statMealsDone.textContent = `${s.mealsDone}/60`;
+        els.statWaterAvg.textContent = `${s.avgWater.toFixed(1).replace('.', ',')} copos`;
+        els.statWaterMlAvg.textContent = `${Math.round(s.avgWater * 250).toLocaleString('pt-BR')} ml por dia registrado`;
       }
 
       function renderQuote() {
@@ -558,42 +843,16 @@
         els.currentDayBadge.textContent = `Dia ${plan.day} de 15`;
         els.dayQuickSelect.value = String(plan.day);
         els.todayIndicator.classList.toggle('hidden', !(realDayMatch && realDayMatch.day === plan.day));
-
         els.btnPrevDay.disabled = selectedDay === 1;
         els.btnNextDay.disabled = selectedDay === 15;
 
         renderQuote();
 
-        // Checkboxes de refeições
         const mealsList = [
-          {
-            key: 'breakfast',
-            label: 'Café da Manhã',
-            time: 'Manhã',
-            desc: BREAKFAST_OPTIONS[ds.breakfastIdx],
-            swappable: true
-          },
-          {
-            key: 'lunch',
-            label: 'Almoço',
-            time: 'Meio-dia',
-            desc: plan.lunch,
-            swappable: false
-          },
-          {
-            key: 'snack',
-            label: 'Lanche',
-            time: 'Tarde',
-            desc: SNACK_OPTIONS[ds.snackIdx],
-            swappable: true
-          },
-          {
-            key: 'dinner',
-            label: 'Jantar',
-            time: 'Noite',
-            desc: plan.dinner,
-            swappable: false
-          }
+          { key: 'breakfast', label: 'Café da Manhã', time: 'Manhã', desc: BREAKFAST_OPTIONS[ds.breakfastIdx], swappable: true },
+          { key: 'lunch', label: 'Almoço', time: 'Meio-dia', desc: plan.lunch, swappable: false },
+          { key: 'snack', label: 'Lanche', time: 'Tarde', desc: SNACK_OPTIONS[ds.snackIdx], swappable: true },
+          { key: 'dinner', label: 'Jantar', time: 'Noite', desc: plan.dinner, swappable: false }
         ];
 
         let doneCount = 0;
@@ -611,7 +870,7 @@
                     <span class="text-sm font-bold ${checked ? 'text-emerald-900 line-through decoration-emerald-500/60' : 'text-slate-800'}">${m.label}</span>
                     ${m.swappable ? `
                       <button type="button" data-swap-key="${m.key}" class="swap-option-btn text-[11px] font-semibold text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full active:scale-95 transition">
-                        Outra opção
+                        Alternar
                       </button>
                     ` : `<span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${m.time}</span>`}
                   </div>
@@ -625,13 +884,12 @@
         els.dayMealsCount.textContent = `${doneCount}/4 feitas`;
         els.dayCompletedToast.classList.toggle('hidden', doneCount < 4);
 
-        // Eventos dos checkboxes e troca de opção
         els.mealsContainer.querySelectorAll('.meal-check-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-meal-key');
             ds.meals[key] = !ds.meals[key];
             saveState();
-            renderHeaderProgress();
+            renderGlobalStats();
             renderTodayTab();
             renderCalendarTab();
           });
@@ -640,17 +898,14 @@
         els.mealsContainer.querySelectorAll('.swap-option-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-swap-key');
-            if (key === 'breakfast') {
-              ds.breakfastIdx = (ds.breakfastIdx + 1) % BREAKFAST_OPTIONS.length;
-            } else if (key === 'snack') {
-              ds.snackIdx = (ds.snackIdx + 1) % SNACK_OPTIONS.length;
-            }
+            if (key === 'breakfast') ds.breakfastIdx = (ds.breakfastIdx + 1) % BREAKFAST_OPTIONS.length;
+            else if (key === 'snack') ds.snackIdx = (ds.snackIdx + 1) % SNACK_OPTIONS.length;
             saveState();
             renderTodayTab();
           });
         });
 
-        // Zero açúcar
+        // Zero Açúcar
         if (ds.sugarFree) {
           els.sugarIconBox.className = 'w-11 h-11 rounded-2xl flex items-center justify-center bg-emerald-600 text-white transition shadow-sm';
           els.sugarStatusText.textContent = 'Dia limpo confirmado! Excelente disciplina.';
@@ -663,14 +918,16 @@
           els.sugarPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0';
         }
 
-        // Água (8 copos)
-        els.waterCountLabel.textContent = `${ds.water} / 8 copos`;
+        // Água
+        const wPct = Math.min(100, Math.round((ds.water / 8) * 100));
+        els.waterCountLabel.textContent = `${ds.water}/8`;
+        els.waterProgressBar.style.width = `${wPct}%`;
         els.waterMlLabel.textContent = `Total: ${(ds.water * 250).toLocaleString('pt-BR')} ml / 2.000 ml`;
         els.waterGrid.innerHTML = Array.from({ length: 8 }, (_, i) => {
           const filled = i < ds.water;
           return `
-            <button type="button" data-cup="${i + 1}" class="water-cup-btn h-11 rounded-xl border flex items-center justify-center transition active:scale-90 ${filled ? 'bg-sky-500 border-sky-500 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300'}" aria-label="${i + 1} copos de água">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+            <button type="button" data-cup="${i + 1}" class="water-cup-btn h-10 rounded-xl border flex items-center justify-center transition active:scale-90 ${filled ? 'bg-sky-500 border-sky-500 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300'}" aria-label="${i + 1} copos de água">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
             </button>
           `;
         }).join('');
@@ -680,6 +937,7 @@
             const val = parseInt(btn.getAttribute('data-cup'), 10);
             ds.water = ds.water === val ? val - 1 : val;
             saveState();
+            renderGlobalStats();
             renderTodayTab();
           });
         });
@@ -694,11 +952,7 @@
         });
 
         if (!filtered.length) {
-          els.calendarList.innerHTML = `
-            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
-              <p class="text-sm font-semibold text-slate-500">Nenhum dia neste filtro ainda.</p>
-            </div>
-          `;
+          els.calendarList.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80"><p class="text-sm font-semibold text-slate-500">Nenhum dia neste filtro ainda.</p></div>`;
           return;
         }
 
@@ -716,7 +970,7 @@
                   <span class="text-[9px] font-semibold opacity-85">${item.dateBR}</span>
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-sm font-bold text-slate-800">${item.weekday}</span>
                     ${isRealToday ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Hoje</span>' : ''}
                     ${ds.sugarFree ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">0 açúcar</span>' : ''}
@@ -726,7 +980,7 @@
               </div>
               <div class="text-right shrink-0">
                 <span class="text-xs font-extrabold ${complete ? 'text-emerald-700' : 'text-slate-400'}">${mealsDone}/4</span>
-                <p class="text-[10px] text-sky-600 font-semibold">${ds.water} copo${ds.water === 1 ? '' : 's'}</p>
+                <p class="text-[10px] text-sky-600 font-semibold">${ds.water}/8 água</p>
               </div>
             </button>
           `;
@@ -743,31 +997,36 @@
         });
       }
 
-      function renderGuideTab() {
-        els.guideAccordions.innerHTML = GUIDE_ITEMS.map((item, idx) => `
-          <div class="accordion-item bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden ${idx === 0 ? 'open' : ''}">
+      function renderGuideTab(query = '') {
+        const q = query.trim().toLowerCase();
+        const filtered = GUIDE_ITEMS.filter(item => {
+          if (!q) return true;
+          const text = (item.title + ' ' + item.html.replace(/<[^>]+>/g, ' ')).toLowerCase();
+          return text.includes(q);
+        });
+
+        els.guideEmpty.classList.toggle('hidden', filtered.length > 0);
+        els.guideAccordions.innerHTML = filtered.map((item, idx) => `
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden ${(q || idx === 0) ? 'open' : ''}">
             <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left">
               <span class="text-sm font-bold text-slate-800">${item.title}</span>
               <svg class="accordion-chevron w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div class="accordion-content">
-              <p class="px-4 pb-4 text-xs leading-relaxed text-slate-600 border-t border-slate-100 pt-2.5">${item.body}</p>
+              <div class="px-4 pb-4 text-xs leading-relaxed text-slate-600 border-t border-slate-100 pt-3">${item.html}</div>
             </div>
           </div>
         `).join('');
 
         els.guideAccordions.querySelectorAll('.accordion-trigger').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const parent = btn.closest('.accordion-item');
-            parent.classList.toggle('open');
-          });
+          btn.addEventListener('click', () => btn.closest('.accordion-item').classList.toggle('open'));
         });
       }
 
       function switchTab(tab) {
-        currentTab = tab;
         els.tabToday.classList.toggle('hidden', tab !== 'today');
         els.tabCalendar.classList.toggle('hidden', tab !== 'calendar');
+        els.tabProgress.classList.toggle('hidden', tab !== 'progress');
         els.tabGuide.classList.toggle('hidden', tab !== 'guide');
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -779,6 +1038,7 @@
         });
 
         if (tab === 'calendar') renderCalendarTab();
+        if (tab === 'progress') renderGlobalStats();
       }
 
       // =========================================================
@@ -791,39 +1051,38 @@
         });
       });
 
-      els.btnPrevDay.addEventListener('click', () => {
-        if (selectedDay > 1) {
-          selectedDay--;
-          quoteOffset = 0;
-          renderTodayTab();
-        }
-      });
-
-      els.btnNextDay.addEventListener('click', () => {
-        if (selectedDay < 15) {
-          selectedDay++;
-          quoteOffset = 0;
-          renderTodayTab();
-        }
-      });
-
-      els.dayQuickSelect.addEventListener('change', e => {
-        selectedDay = parseInt(e.target.value, 10);
-        quoteOffset = 0;
-        renderTodayTab();
-      });
-
-      els.btnNewQuote.addEventListener('click', () => {
-        quoteOffset++;
-        renderQuote();
-      });
+      els.btnPrevDay.addEventListener('click', () => { if (selectedDay > 1) { selectedDay--; quoteOffset = 0; renderTodayTab(); } });
+      els.btnNextDay.addEventListener('click', () => { if (selectedDay < 15) { selectedDay++; quoteOffset = 0; renderTodayTab(); } });
+      els.dayQuickSelect.addEventListener('change', e => { selectedDay = parseInt(e.target.value, 10); quoteOffset = 0; renderTodayTab(); });
+      els.btnNewQuote.addEventListener('click', () => { quoteOffset++; renderQuote(); });
 
       els.btnToggleSugar.addEventListener('click', () => {
         const ds = getDayState(selectedDay);
         ds.sugarFree = !ds.sugarFree;
         saveState();
+        renderGlobalStats();
         renderTodayTab();
         renderCalendarTab();
+      });
+
+      els.btnWaterMinus.addEventListener('click', () => {
+        const ds = getDayState(selectedDay);
+        if (ds.water > 0) {
+          ds.water--;
+          saveState();
+          renderGlobalStats();
+          renderTodayTab();
+        }
+      });
+
+      els.btnWaterPlus.addEventListener('click', () => {
+        const ds = getDayState(selectedDay);
+        if (ds.water < 8) {
+          ds.water++;
+          saveState();
+          renderGlobalStats();
+          renderTodayTab();
+        }
       });
 
       document.querySelectorAll('.cal-filter-btn').forEach(btn => {
@@ -839,13 +1098,26 @@
         });
       });
 
+      let notesTimer;
+      els.personalNotes.value = state.notes || '';
+      els.personalNotes.addEventListener('input', () => {
+        state.notes = els.personalNotes.value;
+        saveState();
+        els.notesSavedBadge.style.opacity = '1';
+        clearTimeout(notesTimer);
+        notesTimer = setTimeout(() => { els.notesSavedBadge.style.opacity = '0'; }, 1200);
+      });
+
+      els.guideSearch.addEventListener('input', e => renderGuideTab(e.target.value));
+
       els.btnOpenResetModal.addEventListener('click', () => els.resetModal.classList.remove('hidden'));
       els.btnCancelReset.addEventListener('click', () => els.resetModal.classList.add('hidden'));
       els.btnConfirmReset.addEventListener('click', () => {
-        state = { days: {}, lastQuoteOffset: 0 };
+        state = createInitialState();
         saveState();
+        els.personalNotes.value = '';
         els.resetModal.classList.add('hidden');
-        renderHeaderProgress();
+        renderGlobalStats();
         renderTodayTab();
         renderCalendarTab();
       });
@@ -853,7 +1125,7 @@
       // Inicialização
       populateDaySelect();
       renderDateBanner();
-      renderHeaderProgress();
+      renderGlobalStats();
       renderTodayTab();
       renderCalendarTab();
       renderGuideTab();
