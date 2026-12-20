@@ -1,8 +1,8 @@
 // Service worker: guarda o app no aparelho para funcionar sem internet.
 // Os dados das metas ficam no localStorage; aqui só ficam os arquivos do app.
 // Troque a versão ao publicar mudanças para forçar a atualização do cache.
-const CACHE = "minhas-metas-v3";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "minhas-metas-v4";
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

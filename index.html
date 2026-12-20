@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cardápio Saudável" />
   <meta name="theme-color" content="#f2f2f7" id="metaThemeColor" />
-  <link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="icon-192.png" />
-  <link rel="icon" type="image/png" id="appFavicon" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
@@ -1776,67 +1776,6 @@
   }
 
 
-  // Gera um ícone PNG 180x180 real via Canvas para o iPhone (iOS não aceita SVG no apple-touch-icon)
-  (function generateGoalsIcon() {
-    const size = 180;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-
-    // Fundo com gradiente moderno (verde esmeralda para azul)
-    const grad = ctx.createLinearGradient(0, 0, size, size);
-    grad.addColorStop(0, '#059669');
-    grad.addColorStop(0.55, '#0d9488');
-    grad.addColorStop(1, '#2563eb');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-
-    // Anéis do alvo (metas)
-    const cx = size / 2;
-    const cy = size / 2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 56, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Centro do alvo
-    ctx.fillStyle = '#fbbf24';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Seta acertando o alvo
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx + 52, cy - 52);
-    ctx.lineTo(cx + 8, cy - 8);
-    ctx.stroke();
-
-    // Ponta da seta
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(cx + 4, cy - 4);
-    ctx.lineTo(cx + 22, cy - 8);
-    ctx.lineTo(cx + 8, cy - 22);
-    ctx.closePath();
-    ctx.fill();
-
-    const dataUrl = canvas.toDataURL('image/png');
-    const appleIcon = document.getElementById('appleTouchIcon');
-    const favicon = document.getElementById('appFavicon');
-    if (appleIcon) appleIcon.href = dataUrl;
-    if (favicon) favicon.href = dataUrl;
-  })();
 </script>
 </body>
 </html>
