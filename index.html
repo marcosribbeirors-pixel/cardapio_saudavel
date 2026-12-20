@@ -31,14 +31,21 @@
     body[data-goal="diet"] { --accent: #34c759; }
     body[data-goal="exercise"] { --accent: #007aff; }
     body[data-goal="reading"] { --accent: #ff9500; }
+    /* Fundo suave com a cor da meta (estilo iOS) */
+    body {
+      --bg: color-mix(in srgb, var(--accent) 7%, #f2f2f7);
+      --bg-top: color-mix(in srgb, var(--accent) 22%, #f2f2f7);
+      --fill: color-mix(in srgb, var(--accent) 10%, rgba(118, 118, 128, 0.12));
+    }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { background: var(--bg); }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, var(--bg-top) 0, var(--bg) 380px) no-repeat, var(--bg);
       color: var(--label);
+      transition: background-color 0.3s;
       padding-bottom: calc(90px + env(safe-area-inset-bottom));
       -webkit-font-smoothing: antialiased;
       letter-spacing: -0.01em;
@@ -385,7 +392,7 @@
     /* Barra de abas */
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(249, 249, 249, 0.86);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       backdrop-filter: saturate(180%) blur(20px);
       border-top: 0.5px solid rgba(0,0,0,0.2);
@@ -800,6 +807,15 @@
   function setAccent(color) {
     if (color) document.body.style.setProperty("--accent", color);
     else document.body.style.removeProperty("--accent");
+    // Barra de status e área fora da página com o mesmo tom suave
+    const acc = color || { diet: "#34c759", exercise: "#007aff", reading: "#ff9500" }[state.goal] || "#34c759";
+    document.getElementById("metaThemeColor").setAttribute("content", mixHex(acc, "#f2f2f7", 0.22));
+    document.documentElement.style.background = mixHex(acc, "#f2f2f7", 0.07);
+  }
+  function mixHex(a, b, w) {
+    const h = x => { const m = /^#?([0-9a-f]{6})$/i.exec(x || ""); return m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : [52, 199, 89]; };
+    const A = h(a), B = h(b);
+    return "#" + A.map((v, i) => Math.round(v * w + B[i] * (1 - w)).toString(16).padStart(2, "0")).join("");
   }
 
   // ---------- Cabeçalho ----------
