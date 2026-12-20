@@ -2,485 +2,471 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Minhas Metas — Alimentação, Exercícios & Leitura</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cardápio Saudável</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Minhas Metas" />
-  <meta name="theme-color" content="#059669" id="metaThemeColor" />
-  <link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="" />
-  <link rel="icon" type="image/png" id="appFavicon" href="" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cardápio Saudável" />
+  <meta name="theme-color" content="#f2f2f7" id="metaThemeColor" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="icon-192.png" />
+  <link rel="icon" type="image/png" id="appFavicon" href="icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #059669;
-      --accent-dark: #047857;
-      --accent-soft: #ecfdf5;
-      --header-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --label: #000000;
+      --secondary: rgba(60, 60, 67, 0.6);
+      --tertiary: rgba(60, 60, 67, 0.3);
+      --separator: rgba(60, 60, 67, 0.18);
+      --fill: rgba(118, 118, 128, 0.12);
+      --accent: #34c759;
+      --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+      --water: #0a84ff;
+      --red: #ff3b30;
+      --orange: #ff9500;
+      --radius: 14px;
     }
-
-    body[data-goal="exercise"] {
-      --bg: #f0f5fa;
-      --accent: #2563eb;
-      --accent-dark: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --header-bg: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
-    }
-
-    body[data-goal="reading"] {
-      --bg: #faf6f0;
-      --accent: #b45309;
-      --accent-dark: #92400e;
-      --accent-soft: #fef3c7;
-      --header-bg: linear-gradient(135deg, #78350f 0%, #b45309 55%, #d97706 100%);
-    }
+    body[data-goal="diet"] { --accent: #34c759; }
+    body[data-goal="exercise"] { --accent: #007aff; }
+    body[data-goal="reading"] { --accent: #ff9500; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-      transition: background 0.25s ease;
+      color: var(--label);
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
     }
+    button { font-family: inherit; }
 
+    /* ---------- Cabeçalho (título grande estilo iOS) ---------- */
     header {
-      background: var(--header-bg);
-      color: #fff;
-      padding: 16px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 4px;
     }
-
-    .goal-switcher {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(255,255,255,0.18);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 12px;
+    .seg {
+      display: flex;
+      background: var(--fill);
+      border-radius: 10px;
+      padding: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .goal-btn {
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button {
+      flex: 1 0 auto;
       border: none;
       background: transparent;
-      color: rgba(255,255,255,0.9);
-      font-size: 12px;
+      color: var(--label);
+      font-size: 13px;
       font-weight: 600;
-      padding: 8px 4px;
-      border-radius: 9px;
+      padding: 7px 12px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: 0.2s;
       white-space: nowrap;
+      transition: background 0.2s, box-shadow 0.2s;
     }
-    .goal-btn.active {
+    .seg button.active {
       background: #fff;
-      color: var(--accent-dark);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
     }
-
-    .header-title {
+    .seg button.add { flex: 0 0 auto; font-size: 16px; color: var(--accent); padding: 5px 12px; }
+    .title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: var(--fill);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+    .circle-btn svg { width: 20px; height: 20px; }
+    .hdr-progress { margin-top: 14px; }
+    .hdr-progress .labels {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      font-size: 13px;
+      color: var(--secondary);
+      margin-bottom: 6px;
     }
-    .header-title h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .badge {
-      background: rgba(255,255,255,0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .hdr-progress .labels strong { color: var(--label); font-weight: 600; }
 
-    main {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .bar { width: 100%; height: 8px; background: var(--fill); border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+    .bar.thin { height: 6px; }
 
+    main { max-width: 600px; margin: 0 auto; padding: 8px 16px 16px; }
+
+    /* ---------- Blocos ---------- */
+    .section-title {
+      font-size: 13px;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin: 22px 16px 7px;
+      letter-spacing: 0.01em;
+    }
+    .section-foot { font-size: 13px; color: var(--secondary); margin: 7px 16px 0; line-height: 1.4; }
     .card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
     }
-    .card h2, .card h3 {
-      margin: 0 0 8px;
+    .card + .card { margin-top: 12px; }
+    .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+    .muted { color: var(--secondary); font-size: 15px; line-height: 1.4; margin: 0; }
+    .small { font-size: 13px; }
+
+    .group { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 48px;
+      position: relative;
       font-size: 16px;
-      color: var(--accent-dark);
+      line-height: 1.35;
     }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .row-item + .row-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 52px;
+      right: 0;
+      border-top: 0.5px solid var(--separator);
+    }
+    .group.flat .row-item + .row-item::before { left: 16px; }
+    .row-item .grow { flex: 1; min-width: 0; }
+    .row-item .sub { display: block; color: var(--secondary); font-size: 14px; margin-top: 2px; }
+    .row-item .right { color: var(--secondary); font-size: 15px; white-space: nowrap; }
+    label.row-item { cursor: pointer; }
 
-    .quote-box {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      padding: 11px 12px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-style: italic;
-      color: var(--text);
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .check-item:last-child { border-bottom: none; }
-    .check-item input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--accent);
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-    .check-item.done span {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0;
-    }
-    .pill {
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      color: var(--text);
-      padding: 6px 12px;
+    /* Checkbox redondo estilo iOS */
+    .check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
+      border: 2px solid var(--tertiary);
+      margin: 0;
+      flex-shrink: 0;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .pill.active {
-      background: var(--accent);
-      color: #fff;
+    .check:checked {
+      background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
       border-color: var(--accent);
     }
+    .done-text { color: var(--secondary); }
 
-    .progress-bar-bg {
-      width: 100%;
-      height: 10px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    .water-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .quote {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
       margin-top: 8px;
     }
-    .water-val {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--accent-dark);
-    }
+    .quote p { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; letter-spacing: -0.015em; }
+    .quote p::before { content: "“"; color: var(--accent); font-weight: 700; margin-right: 1px; }
+    .quote p::after { content: "”"; color: var(--accent); font-weight: 700; margin-left: 1px; }
+    .quote cite { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: var(--secondary); }
 
-    .timer-display {
-      font-size: 38px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--accent-dark);
-      letter-spacing: 1px;
-      margin: 8px 0 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
+    /* Botões */
     .btn {
       border: none;
       background: var(--accent);
       color: #fff;
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn.secondary {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-    .btn.danger {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
+    .btn.tinted { background: var(--accent-soft); color: var(--accent); }
+    .btn.gray { background: var(--fill); color: var(--label); }
+    .btn.danger { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+    .btn.block { width: 100%; }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row.fill > * { flex: 1; }
+    .link-btn { border: none; background: none; color: var(--accent); font-size: 16px; padding: 0; cursor: pointer; }
 
-    input[type="text"], input[type="number"], input[type="url"], textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 14px;
-      font-family: inherit;
-      margin-top: 4px;
-      background: #fff;
-    }
-
+    /* Navegação de dia */
     .day-nav {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-    .day-nav strong {
-      font-size: 15px;
-      color: var(--accent-dark);
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 6px;
       margin-top: 8px;
     }
-    .cal-cell {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #fff;
+    .day-nav .center { text-align: center; }
+    .day-nav .center strong { display: block; font-size: 17px; }
+    .day-nav .center span { font-size: 13px; color: var(--secondary); }
+    .nav-arrow {
+      width: 40px; height: 40px; border: none; border-radius: 10px;
+      background: transparent; color: var(--accent); font-size: 24px; cursor: pointer;
     }
-    .cal-cell.done {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent-dark);
-    }
-    .cal-cell.selected {
-      outline: 2px solid var(--accent);
-    }
+    .nav-arrow:disabled { color: var(--tertiary); cursor: default; }
 
-    details.accordion {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background: #fff;
+    /* Hidratação com gotas */
+    .drops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .drop {
+      border: none; background: none; padding: 4px 0; cursor: pointer;
+      display: grid; place-items: center;
     }
-    details.accordion summary {
-      font-weight: 700;
-      font-size: 14.5px;
-      color: var(--accent-dark);
-      cursor: pointer;
-      list-style: none;
-    }
-    details.accordion summary::-webkit-details-marker { display: none; }
-    details.accordion summary::after {
-      content: " +";
-      float: right;
-      color: var(--muted);
-    }
-    details.accordion[open] summary::after { content: " −"; }
-    details.accordion .acc-body {
-      margin-top: 8px;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--text);
-    }
+    .drop svg { width: 38px; height: 38px; transition: transform 0.15s; }
+    .drop:active svg { transform: scale(0.9); }
+    .drop path { fill: transparent; stroke: color-mix(in srgb, var(--water) 45%, transparent); stroke-width: 1.6; }
+    .drop.full path { fill: var(--water); stroke: var(--water); }
+    .water-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .water-head strong { font-size: 22px; color: var(--water); font-weight: 700; }
 
-    .video-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .video-item:last-child { border-bottom: none; }
-    .video-item a {
-      color: var(--accent-dark);
-      font-weight: 600;
-      font-size: 13.5px;
-      text-decoration: none;
-      word-break: break-word;
-    }
-
-    .nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
-      z-index: 30;
-    }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      padding: 4px 0;
-    }
-    .nav-btn.active { color: var(--accent); }
-    .guide-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-    }
-    .guide-item:last-child { border-bottom: none; }
-    .guide-item strong { color: var(--accent-dark); }
-
-    /* Metas personalizadas, confiança e backup */
-    .goal-switcher.scroll {
-      display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .goal-switcher.scroll::-webkit-scrollbar { display: none; }
-    .goal-switcher.scroll .goal-btn { flex: 1 0 auto; padding: 8px 10px; }
-    .goal-btn.add { color: #fff; font-size: 15px; flex: 0 0 auto !important; }
-    .goal-btn.add.active { color: var(--accent-dark); }
-    .icon-btn {
-      border: none;
-      background: rgba(255,255,255,0.22);
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .conf-grid {
-      display: grid;
-      grid-template-columns: repeat(11, 1fr);
-      gap: 4px;
-      margin: 8px 0;
-    }
+    /* Confiança */
+    .conf-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin: 12px 0 6px; }
     .conf-btn {
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 0;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: var(--fill); color: var(--label);
+      border-radius: 999px; aspect-ratio: 1; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0;
     }
-    .conf-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .conf-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .conf-btn.active { background: var(--accent); color: #fff; }
+    .conf-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--secondary); }
     .tip {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
+      background: color-mix(in srgb, var(--orange) 12%, transparent);
+      color: #8a4b00;
       border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
-      line-height: 1.45;
-      margin-top: 8px;
-    }
-    .trend {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 90px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.4;
       margin-top: 10px;
-      border-bottom: 1px solid var(--border);
     }
-    .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .trend-bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
-    .trend-bar.empty { background: #e5e7eb; }
-    .trend-val { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
-    .trend-labels { display: flex; gap: 4px; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
-    .trend-labels span { flex: 1; text-align: center; }
-    .field-label { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--text); }
-    .field-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .row { display: flex; gap: 8px; }
-    .row > * { flex: 1; }
-    input[type="color"] { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 9px; margin-top: 4px; background: #fff; padding: 3px; }
+
+    /* Pílulas / segmentos internos */
+    .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
+    .pill {
+      border: none; background: var(--fill); color: var(--label);
+      padding: 8px 0; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--accent); color: #fff; }
+
+    /* Cronômetro */
+    .timer-ring { position: relative; width: 200px; height: 200px; margin: 16px auto 12px; }
+    .timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-ring circle { fill: none; stroke-width: 10; }
+    .timer-ring .track { stroke: var(--fill); }
+    .timer-ring .prog { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.3s linear; }
+    .timer-ring .time {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+
+    /* Calendários */
+    .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; }
+    .dow { font-size: 12px; color: var(--secondary); font-weight: 600; padding-bottom: 4px; }
+    .cell {
+      aspect-ratio: 1; border-radius: 999px; display: grid; place-items: center;
+      font-size: 15px; font-weight: 500; color: var(--label); background: transparent; border: none; padding: 0;
+    }
+    .cell.muted-cell { color: var(--tertiary); }
+    .cell.done { background: var(--accent); color: #fff; font-weight: 600; }
+    .cell.partial { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+    .cell.postponed { background: color-mix(in srgb, var(--orange) 16%, transparent); color: #8a4b00; }
+    .tile {
+      border-radius: 12px; background: var(--fill); padding: 10px 4px; cursor: pointer; border: none;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 15px; font-weight: 600; color: var(--label);
+    }
+    .tile span { font-size: 11px; font-weight: 500; color: var(--secondary); }
+    .tile.done { background: var(--accent); color: #fff; }
+    .tile.done span { color: rgba(255,255,255,0.85); }
+    .tile.partial { background: var(--accent-soft); color: var(--accent); }
+    .tile.current { box-shadow: inset 0 0 0 2px var(--accent); }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-head strong { font-size: 17px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--secondary); margin-top: 12px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 5px; vertical-align: -1px; }
+
+    /* Estatísticas */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { background: var(--card); border-radius: var(--radius); padding: 12px; }
+    .stat .v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .stat .k { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+    .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 14px; }
+    .chart .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+    .chart .b { width: 100%; border-radius: 4px 4px 2px 2px; background: var(--accent); min-height: 3px; }
+    .chart .b.empty { background: var(--fill); }
+    .chart .v { font-size: 10px; color: var(--secondary); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+    .chart-labels { display: flex; gap: 3px; margin-top: 4px; }
+    .chart-labels span { flex: 1; text-align: center; font-size: 10px; color: var(--secondary); }
+    .mini { display: grid; grid-template-columns: 22px 1fr 44px; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; }
+    .mini .bar { height: 6px; }
+    .mini .n { text-align: right; color: var(--secondary); font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .badge.orange { background: color-mix(in srgb, var(--orange) 14%, transparent); color: #8a4b00; }
+
+    /* Vídeos */
+    .videos { display: grid; gap: 12px; }
+    .video {
+      background: var(--card); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: var(--label);
+      display: block; position: relative;
+    }
+    .video .thumb { width: 100%; aspect-ratio: 16 / 9; background: #1c1c1e center/cover no-repeat; position: relative; }
+    .video .thumb::after {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+      border-radius: 999px; background: rgba(0,0,0,0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center/26px no-repeat;
+      backdrop-filter: blur(6px);
+    }
+    .video .meta { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+    .video .meta strong { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .video .del { border: none; background: none; color: var(--red); font-size: 14px; cursor: pointer; padding: 4px; }
+
+    /* Formulários */
+    .field { display: block; }
+    .field + .field { margin-top: 12px; }
+    .field > span { display: block; font-size: 13px; color: var(--secondary); margin: 0 4px 6px; text-transform: uppercase; }
+    input[type="text"], input[type="number"], input[type="url"], textarea {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 12px; font-size: 16px; font-family: inherit;
+      background: var(--card); color: var(--label); outline: none;
+    }
+    .card input[type="text"], .card input[type="number"], .card input[type="url"], .card textarea { background: var(--fill); }
+    input[type="color"] { width: 100%; height: 46px; border: none; border-radius: 12px; background: var(--fill); padding: 6px; }
+    .row2 { display: flex; gap: 10px; }
+    .row2 > * { flex: 1; min-width: 0; }
+    .hint { font-size: 13px; color: var(--secondary); margin: 6px 4px 0; }
+
+    /* Accordion do guia */
+    details.acc { background: var(--card); border-radius: var(--radius); padding: 14px 16px; }
+    details.acc + details.acc { margin-top: 10px; }
+    details.acc summary { font-weight: 600; font-size: 16px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    details.acc summary::-webkit-details-marker { display: none; }
+    details.acc summary::after { content: "›"; color: var(--tertiary); font-size: 22px; line-height: 1; transition: transform 0.2s; }
+    details.acc[open] summary::after { transform: rotate(90deg); }
+    details.acc .acc-body { margin-top: 10px; font-size: 15px; line-height: 1.5; color: #3a3a3c; }
+
+    /* Barra de abas */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(249, 249, 249, 0.86);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid rgba(0,0,0,0.2);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .tab {
+      border: none; background: none; color: #8e8e93; font-size: 10px; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 2px 0;
+    }
+    .tab svg { width: 26px; height: 26px; }
+    .tab.active { color: var(--accent); }
+
+    /* Aviso flutuante */
+    .toast {
+      position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translate(-50%, -150%);
+      background: rgba(255,255,255,0.95); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15); border-radius: 18px; padding: 12px 18px; z-index: 50;
+      font-size: 15px; font-weight: 600; max-width: calc(100% - 32px); transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), opacity 0.2s;
+      opacity: 0; visibility: hidden;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+    .mt { margin-top: 12px; }
+    .center-text { text-align: center; }
   </style>
 </head>
 <body data-goal="diet">
 
 <header>
-  <div class="goal-switcher scroll" id="goalSwitcher"></div>
-  <div class="header-title">
-    <h1 id="headerTitle">Plano Zero Açúcar (15 Dias)</h1>
-    <div class="header-right">
-      <span class="badge" id="headerBadge">Dia 1/15</span>
-      <button class="icon-btn" id="settingsBtn" title="Backup e ajustes" aria-label="Backup e ajustes">⚙️</button>
+  <div class="seg" id="goalSwitcher"></div>
+  <div class="title-row">
+    <div>
+      <div class="eyebrow" id="headerDate"></div>
+      <h1 id="headerTitle">Cardápio Saudável</h1>
     </div>
+    <button class="circle-btn" id="settingsBtn" title="Backup e ajustes" aria-label="Backup e ajustes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <div class="hdr-progress" id="hdrProgress">
+    <div class="labels"><span id="hpLabel"></span><strong id="hpPct"></strong></div>
+    <div class="bar"><div id="hpFill" style="width:0%"></div></div>
   </div>
 </header>
 
 <main id="appContent"></main>
 
-<nav class="nav-bar" id="navBar">
-  <button class="nav-btn active" data-tab="today"><span>📌</span>Hoje</button>
-  <button class="nav-btn" data-tab="calendar"><span>📅</span>Calendário</button>
-  <button class="nav-btn" data-tab="progress"><span>📈</span>Progresso</button>
-  <button class="nav-btn" data-tab="guide"><span>📖</span>Guia</button>
+<nav class="tabbar" id="navBar">
+  <button class="tab" data-tab="today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Hoje
+  </button>
+  <button class="tab" data-tab="calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendário
+  </button>
+  <button class="tab" data-tab="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>Progresso
+  </button>
+  <button class="tab" data-tab="guide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>Guia
+  </button>
 </nav>
+
+<div class="toast" id="toast"></div>
 
 <script>
   const MEAL_PLAN = [
-    { day: 1, date: "19/12", lunch: "Arroz integral, lentilha, peito de frango grelhado com cúrcuma, salada de rúcula com tomate.", dinner: "Patê de sardinha com abacate servido com torradas integrais ou cuscuz + salada verde.", quote: "Cada escolha simples hoje constrói o seu resultado de amanhã." },
-    { day: 2, date: "20/12", lunch: "Arroz integral, grão-de-bico cozido com páprica, bife bovino (patinho) acebolado, brócolis no vapor.", dinner: "Omelete de 3 ovos com espinafre, tomate e sementes de abóbora + 1 fatia de abacate com limão.", quote: "Disciplina é fazer o que precisa ser feito mesmo sem vontade." },
-    { day: 3, date: "21/12", lunch: "Arroz integral, ervilha partida refogada com alho, sobrecoxa de frango assada (sem pele), salada de pepino.", dinner: "Sopa cremosa de abóbora com frango desfiado e um fio de azeite de oliva.", quote: "Constância vence perfeição. Continue no plano!" },
-    { day: 4, date: "22/12", lunch: "Arroz integral, lentilha, carne bovina moída com cenoura e vagem, salada de alface e beterraba ralada.", dinner: "Sardinha refogada com tomate e cebola (vinagrete) acompanhada de cuscuz nordestino.", quote: "Comida de verdade alimenta o corpo e clareia a mente." },
-    { day: 5, date: "23/12", lunch: "Arroz integral, soja em grão ou edamame, filé de frango em tiras com pimentão, couve refogada.", dinner: "Salada completa: folhas verdes, grão-de-bico torrado na airfryer, ovo cozido, tomate-cereja e abacate.", quote: "Você já está a um terço do caminho. Siga firme!" },
-    { day: 6, date: "24/12", lunch: "Arroz integral, grão-de-bico ao curry, carne de panela (acém ou músculo) com abobrinha, salada de repolho.", dinner: "Crepioca salgada recheada com carne moída, tomate e orégano + salada de folhas.", quote: "Pequenas vitórias diárias geram grandes transformações." },
-    { day: 7, date: "25/12", lunch: "Arroz integral, lentilha, frango assado com alecrim, purê de batata-doce e salada verde.", dinner: "Sardinha com abacate amassado (tipo guacamole) com limão e coentro sobre pepino ou pão integral.", quote: "Foco no processo. Seu futuro eu agradece." },
-    { day: 8, date: "26/12", lunch: "Arroz integral, ervilha partida, iscas de carne bovina com brócolis e cebola, salada de cenoura.", dinner: "Ovos mexidos com sardinha, tomate e cheiro-verde + 1 fruta cítrica (laranja ou acerola).", quote: "Metade da meta alcançada! Zero açúcar, 100% de força." },
-    { day: 9, date: "27/12", lunch: "Arroz integral, grão-de-bico, peito de frango recheado com ricota e espinafre, abobrinha grelhada.", dinner: "Escondidinho de mandioca (ou inhame) com frango desfiado + salada de alface com azeite.", quote: "Não negocie com o cansaço: cumpra o plano de hoje." },
-    { day: 10, date: "28/12", lunch: "Arroz integral, tremoço ou lentilha, bife bovino grelhado, couve-flor assada com alho.", dinner: "Salada proteica com sardinha, batata-doce em cubos, ovos cozidos, cebola roxa e folhas.", quote: "Dois terços concluídos! Seu paladar já está se transformando." },
-    { day: 11, date: "29/12", lunch: "Arroz integral, ervilha, strogonoff saudável de frango (creme de ricota ou leite de coco), salada.", dinner: "Carne bovina moída refogada com berinjela e tomate + 2 colheres de arroz integral.", quote: "A diferença entre tentar e conseguir está na repetição." },
-    { day: 12, date: "30/12", lunch: "Arroz integral, lentilha, carne de panela desfiada, salada de chuchu com cenoura e salsinha.", dinner: "Crepioca com aveia recheada com patê de sardinha com abacate e folhas de rúcula.", quote: "Faltam poucos dias. Proteja o que você já construiu!" },
-    { day: 13, date: "31/12", lunch: "Arroz integral, grão-de-bico, sobrecoxa de frango assada com limão, salada de tomate com manjericão.", dinner: "Caldo verde leve (couve, mandioca ou batata-baroa) com carne desfiada ou frango.", quote: "Você é mais forte do que a vontade momentânea de doce." },
-    { day: 14, date: "01/01", lunch: "Arroz integral, soja em grão refogada, bife acebolado, abóbora assada com orégano e salada verde.", dinner: "Sardinha assada ou grelhada com ervas + purê de abóbora e salada de pepino.", quote: "Penúltimo dia! Comece o ano com orgulho da sua disciplina." },
-    { day: 15, date: "02/01", lunch: "Arroz integral, lentilha, cubos de frango grelhado com gergelim, mix de legumes no vapor.", dinner: "Omelete de forno com frango desfiado, tomate, ervilha e sementes de girassol + abacate.", quote: "Dia 15! Missão cumprida — você provou que consegue." }
+    { day: 1, date: "19/12", lunch: "Arroz integral, lentilha, peito de frango grelhado com cúrcuma, salada de rúcula com tomate.", dinner: "Patê de sardinha com abacate servido com torradas integrais ou cuscuz + salada verde." },
+    { day: 2, date: "20/12", lunch: "Arroz integral, grão-de-bico cozido com páprica, bife bovino (patinho) acebolado, brócolis no vapor.", dinner: "Omelete de 3 ovos com espinafre, tomate e sementes de abóbora + 1 fatia de abacate com limão." },
+    { day: 3, date: "21/12", lunch: "Arroz integral, ervilha partida refogada com alho, sobrecoxa de frango assada (sem pele), salada de pepino.", dinner: "Sopa cremosa de abóbora com frango desfiado e um fio de azeite de oliva." },
+    { day: 4, date: "22/12", lunch: "Arroz integral, lentilha, carne bovina moída com cenoura e vagem, salada de alface e beterraba ralada.", dinner: "Sardinha refogada com tomate e cebola (vinagrete) acompanhada de cuscuz nordestino." },
+    { day: 5, date: "23/12", lunch: "Arroz integral, soja em grão ou edamame, filé de frango em tiras com pimentão, couve refogada.", dinner: "Salada completa: folhas verdes, grão-de-bico torrado na airfryer, ovo cozido, tomate-cereja e abacate." },
+    { day: 6, date: "24/12", lunch: "Arroz integral, grão-de-bico ao curry, carne de panela (acém ou músculo) com abobrinha, salada de repolho.", dinner: "Crepioca salgada recheada com carne moída, tomate e orégano + salada de folhas." },
+    { day: 7, date: "25/12", lunch: "Arroz integral, lentilha, frango assado com alecrim, purê de batata-doce e salada verde.", dinner: "Sardinha com abacate amassado (tipo guacamole) com limão e coentro sobre pepino ou pão integral." },
+    { day: 8, date: "26/12", lunch: "Arroz integral, ervilha partida, iscas de carne bovina com brócolis e cebola, salada de cenoura.", dinner: "Ovos mexidos com sardinha, tomate e cheiro-verde + 1 fruta cítrica (laranja ou acerola)." },
+    { day: 9, date: "27/12", lunch: "Arroz integral, grão-de-bico, peito de frango recheado com ricota e espinafre, abobrinha grelhada.", dinner: "Escondidinho de mandioca (ou inhame) com frango desfiado + salada de alface com azeite." },
+    { day: 10, date: "28/12", lunch: "Arroz integral, tremoço ou lentilha, bife bovino grelhado, couve-flor assada com alho.", dinner: "Salada proteica com sardinha, batata-doce em cubos, ovos cozidos, cebola roxa e folhas." },
+    { day: 11, date: "29/12", lunch: "Arroz integral, ervilha, strogonoff saudável de frango (creme de ricota ou leite de coco), salada.", dinner: "Carne bovina moída refogada com berinjela e tomate + 2 colheres de arroz integral." },
+    { day: 12, date: "30/12", lunch: "Arroz integral, lentilha, carne de panela desfiada, salada de chuchu com cenoura e salsinha.", dinner: "Crepioca com aveia recheada com patê de sardinha com abacate e folhas de rúcula." },
+    { day: 13, date: "31/12", lunch: "Arroz integral, grão-de-bico, sobrecoxa de frango assada com limão, salada de tomate com manjericão.", dinner: "Caldo verde leve (couve, mandioca ou batata-baroa) com carne desfiada ou frango." },
+    { day: 14, date: "01/01", lunch: "Arroz integral, soja em grão refogada, bife acebolado, abóbora assada com orégano e salada verde.", dinner: "Sardinha assada ou grelhada com ervas + purê de abóbora e salada de pepino." },
+    { day: 15, date: "02/01", lunch: "Arroz integral, lentilha, cubos de frango grelhado com gergelim, mix de legumes no vapor.", dinner: "Omelete de forno com frango desfiado, tomate, ervilha e sementes de girassol + abacate." }
   ];
 
   const DIET_GUIDES = [
@@ -564,13 +550,134 @@
     4: { name: "Nível 4 — Domínio independente", minutes: 30, desc: "Hábito autônomo. Em dias corridos, volte para 5 min só para não quebrar." }
   };
 
-  const STORAGE_KEY = "minhasMetasApp_v2";
+
+  // ---------- Frases de pessoas reais ----------
+  const DIET_QUOTES = [
+    { t: "Coma comida. Não muita. Principalmente plantas.", a: "Michael Pollan" },
+    { t: "Diga-me o que comes e te direi quem és.", a: "Jean Anthelme Brillat-Savarin" },
+    { t: "Mente sã em corpo são.", a: "Juvenal" },
+    { t: "Cuide do seu corpo. É o único lugar que você tem para viver.", a: "Jim Rohn" },
+    { t: "É a saúde que é a verdadeira riqueza, e não peças de ouro e prata.", a: "Mahatma Gandhi" },
+    { t: "Nós somos o que repetidamente fazemos. A excelência, portanto, não é um ato, mas um hábito.", a: "Will Durant" },
+    { t: "O sucesso é a soma de pequenos esforços repetidos dia após dia.", a: "Robert Collier" },
+    { t: "A disciplina é a ponte entre metas e realizações.", a: "Jim Rohn" },
+    { t: "Uma jornada de mil milhas começa com um único passo.", a: "Lao-Tsé" },
+    { t: "Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.", a: "Sêneca" },
+    { t: "Primeiro diga a si mesmo o que você quer ser; depois faça o que tem de ser feito.", a: "Epicteto" },
+    { t: "Quem tem um porquê para viver suporta quase qualquer como.", a: "Friedrich Nietzsche" },
+    { t: "Faça o que você pode, com o que você tem, onde você está.", a: "Theodore Roosevelt" },
+    { t: "Disciplina é liberdade.", a: "Jocko Willink" },
+    { t: "Pessoas que acreditam ter o poder de exercer algum controle sobre suas vidas são mais saudáveis, mais eficazes e mais bem-sucedidas.", a: "Albert Bandura" }
+  ];
+  const EXERCISE_QUOTES = [
+    { t: "Eu odiava cada minuto de treino, mas dizia: não desista. Sofra agora e viva o resto da vida como um campeão.", a: "Muhammad Ali" },
+    { t: "Não conte os dias, faça os dias contarem.", a: "Muhammad Ali" },
+    { t: "O sucesso não é um acidente. É trabalho duro, perseverança, aprendizado, estudo, sacrifício e, acima de tudo, amor pelo que você está fazendo.", a: "Pelé" },
+    { t: "Eu falhei de novo e de novo na minha vida. E é por isso que eu tenho sucesso.", a: "Michael Jordan" },
+    { t: "Não tenho medo do homem que praticou 10.000 chutes uma vez, mas do homem que praticou um chute 10.000 vezes.", a: "Bruce Lee" },
+    { t: "A mente é o limite. Enquanto a mente puder imaginar que você é capaz de fazer algo, você é capaz.", a: "Arnold Schwarzenegger" },
+    { t: "A vida é como andar de bicicleta. Para manter o equilíbrio, é preciso continuar em movimento.", a: "Albert Einstein" },
+    { t: "Se eu vi mais longe, foi por estar sobre os ombros de gigantes.", a: "Isaac Newton" },
+    { t: "Eu sou o mestre do meu destino, o capitão da minha alma.", a: "William Ernest Henley" },
+    { t: "A motivação é o que faz você começar. O hábito é o que faz você continuar.", a: "Jim Ryun" }
+  ];
+  const READING_QUOTES = [
+    { t: "A educação é a arma mais poderosa que você pode usar para mudar o mundo.", a: "Nelson Mandela" },
+    { t: "Ler é para a mente o que o exercício é para o corpo.", a: "Richard Steele" },
+    { t: "Sempre imaginei que o paraíso fosse uma espécie de biblioteca.", a: "Jorge Luis Borges" },
+    { t: "Um país se faz com homens e livros.", a: "Monteiro Lobato" },
+    { t: "Ler é sonhar pela mão de outrem.", a: "Fernando Pessoa" },
+    { t: "A leitura do mundo precede a leitura da palavra.", a: "Paulo Freire" },
+    { t: "Um livro é a prova de que os seres humanos são capazes de fazer mágica.", a: "Carl Sagan" }
+  ];
+  const ALL_QUOTES = DIET_QUOTES.concat(EXERCISE_QUOTES, READING_QUOTES);
+
+  function quoteOfDay(list, offset = 0) {
+    const start = new Date(new Date().getFullYear(), 0, 0);
+    const day = Math.floor((new Date() - start) / 86400000);
+    return list[(day + offset) % list.length];
+  }
+  function quoteHTML(q) {
+    return `<div class="quote"><p>${esc(q.t)}</p><cite>— ${esc(q.a)}</cite></div>`;
+  }
+
   const BUILTIN_GOALS = [
-    { id: "diet", label: "🥗 Alimentação" },
-    { id: "exercise", label: "💪 Exercícios" },
-    { id: "reading", label: "📚 Leitura" }
+    { id: "diet", label: "Alimentação", title: "Cardápio Saudável" },
+    { id: "exercise", label: "Exercícios", title: "Calistenia & Corrida" },
+    { id: "reading", label: "Leitura", title: "Leitura" }
+  ];
+  const DIET_START = "2026-12-19"; // Dia 1 do cardápio de 15 dias
+  const MEALS = [
+    { id: "breakfast", label: "Café da manhã", text: () => "Crepioca com ovo/aveia e frango, cuscuz com patê de sardinha e abacate, ou ovos mexidos com fruta." },
+    { id: "lunch", label: "Almoço", text: p => p.lunch },
+    { id: "dinner", label: "Jantar", text: p => p.dinner }
+  ];
+  const GLASS_ML = 250;
+  const WATER_GOAL = 2500;
+  const EX_ITEMS = [
+    { id: "bar", label: "Barra fixa", sub: "Pegada firme e escápulas encaixadas para baixo." },
+    { id: "pushup", label: "Flexão", sub: "Cotovelos próximos ao corpo para proteger os ombros." },
+    { id: "run", label: "Caminhada / corrida", sub: "Cumpri a meta do meu nível." }
+  ];
+  // Nível sobe com o tempo E com os treinos feitos (o menor dos dois vale)
+  const EX_LEVEL_RULES = [
+    { level: 2, workouts: 7, weeks: 2 },
+    { level: 3, workouts: 14, weeks: 4 },
+    { level: 4, workouts: 28, weeks: 8 }
+  ];
+  const READ_ITEMS = [
+    { id: "silence", label: "Silêncio absoluto", sub: "Celular em outro cômodo ou Não Perturbe, sem música." },
+    { id: "zeroFriction", label: "Atrito zero", sub: "Livro aberto e marcador no lugar antes de sentar." }
   ];
 
+  // ---------- Datas ----------
+  function todayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  function parseKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function addDays(key, n) {
+    const d = parseKey(key);
+    d.setDate(d.getDate() + n);
+    return todayKey(d);
+  }
+  function daysBetween(a, b) {
+    return Math.round((parseKey(b) - parseKey(a)) / 86400000);
+  }
+  function fmtShort(key) {
+    const [, m, d] = key.split("-");
+    return `${d}/${m}`;
+  }
+  function fmtBR(key) {
+    const [y, m, d] = key.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function fmtLong(key) {
+    return parseKey(key).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function fmtWeekdayShort(key) {
+    return parseKey(key).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "");
+  }
+  function relDay(key) {
+    const diff = daysBetween(todayKey(), key);
+    if (diff === 0) return "hoje";
+    if (diff === 1) return "amanhã";
+    if (diff === -1) return "ontem";
+    return fmtWeekdayShort(key);
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function pct(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+
+  // ---------- Estado ----------
+  const STORAGE_KEY = "minhasMetasApp_v2";
   let state = {};
   try {
     state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
@@ -578,198 +685,837 @@
     state = {};
   }
 
-  // Preenche o que faltar no estado (também usado depois de importar um backup)
   function normalizeState() {
     if (!state.goal) state.goal = "diet";
     if (!state.tab) state.tab = "today";
-    if (!state.diet) {
-      state.diet = { selectedDay: 1, checkedDays: {}, mealChecks: {}, waterMl: {}, notes: {} };
+    if (!state.diet) state.diet = {};
+    const dt = state.diet;
+    if (!dt.mealChecks) dt.mealChecks = {};
+    if (!dt.waterMl) dt.waterMl = {};
+    if (!dt.selectedDay) dt.selectedDay = 1;
+
+    if (!state.exercise) state.exercise = { targetDays: 30, videos: DEFAULT_VIDEOS };
+    const ex = state.exercise;
+    if (!ex.targetDays) ex.targetDays = 30;
+    if (!Array.isArray(ex.videos)) ex.videos = DEFAULT_VIDEOS.slice();
+    if (!ex.todayChecks) ex.todayChecks = {};
+    if (!Array.isArray(ex.sessions)) {
+      // Migra os dias marcados da versão anterior para o histórico de treinos
+      const old = Object.keys(ex.checkedDays || {}).sort();
+      ex.sessions = old.map((date, i) => ({ n: i + 1, date, status: "done" }));
+      ex.startDate = old[0] || todayKey();
+      ex.nextDate = old.length ? addDays(old[old.length - 1], 2) : todayKey();
+      if (ex.nextDate < todayKey() && old.length) ex.nextDate = todayKey();
     }
-    if (!state.exercise) {
-      state.exercise = { targetDays: 30, level: 1, checkedDays: {}, todayChecks: {}, videos: DEFAULT_VIDEOS };
-    }
-    if (!state.reading) {
-      state.reading = { targetDays: 30, level: 1, bookTitle: "", currentPage: "", checkedDays: {}, todayChecks: {} };
-    }
+    if (!ex.startDate) ex.startDate = todayKey();
+    if (!ex.nextDate) ex.nextDate = todayKey();
+
+    if (!state.reading) state.reading = {};
+    const rd = state.reading;
+    if (!rd.targetDays) rd.targetDays = 30;
+    if (!rd.level) rd.level = 1;
+    if (!rd.checkedDays) rd.checkedDays = {};
+    if (!rd.todayChecks) rd.todayChecks = {};
+
     if (!Array.isArray(state.custom)) state.custom = [];
     if (!state.confidence) state.confidence = {};
     if (!BUILTIN_GOALS.some(g => g.id === state.goal) && !findCustom(state.goal)) state.goal = "diet";
     state.view = null;
+
+    // Abre o cardápio no dia de hoje, se estiver dentro dos 15 dias
+    const todayIdx = daysBetween(DIET_START, todayKey()) + 1;
+    if (todayIdx >= 1 && todayIdx <= MEAL_PLAN.length) dt.selectedDay = todayIdx;
   }
   normalizeState();
 
-  let timerInterval = null;
-  let timerSeconds = 300;
-  let timerRunning = false;
   let editingId = null;
+  let calMonthOffset = 0;
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
-  // Data local (antes usava UTC, e depois das 21h no Brasil o check caía no dia seguinte)
-  function todayKey(date = new Date()) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-  function formatDateBR(key) {
-    const [y, m, d] = key.split("-");
-    return `${d}/${m}/${y}`;
-  }
-  function esc(s) {
-    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
   function findCustom(id) {
     return (state.custom || []).find(g => g.id === id);
   }
-  function mixHex(hex, target, amount) {
-    const h = /^#?([0-9a-f]{6})$/i.exec(hex || "");
-    const base = h ? h[1] : "059669";
-    const t = target === "white" ? 255 : 0;
-    const out = [0, 2, 4].map(i => {
-      const v = parseInt(base.slice(i, i + 2), 16);
-      return Math.round(v + (t - v) * amount).toString(16).padStart(2, "0");
-    });
-    return "#" + out.join("");
+
+  // ---------- Regras: alimentação ----------
+  function dietDateKey(day) { return addDays(DIET_START, day - 1); }
+  function dietMealPct(day) {
+    const c = state.diet.mealChecks[day] || {};
+    return pct(MEALS.filter(m => c[m.id]).length / MEALS.length * 100);
   }
-  function formatTime(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, "0");
-    const s = String(sec % 60).padStart(2, "0");
-    return `${m}:${s}`;
+  function dietWaterPct(day) { return pct((state.diet.waterMl[day] || 0) / WATER_GOAL * 100); }
+  function dietConf(day) {
+    const v = (state.confidence.diet || {})[dietDateKey(day)];
+    return typeof v === "number" ? v : null;
+  }
+  function dietScore(day) {
+    const parts = [dietMealPct(day), dietWaterPct(day)];
+    const c = dietConf(day);
+    if (c !== null) parts.push(c * 10);
+    return pct(parts.reduce((a, b) => a + b, 0) / parts.length);
+  }
+  function dietDoneDays() {
+    return MEAL_PLAN.filter(p => dietMealPct(p.day) === 100).length;
   }
 
+  // ---------- Regras: exercícios ----------
+  function exTargetWorkouts() { return Math.ceil(state.exercise.targetDays / 2); }
+  function exDone() { return state.exercise.sessions.filter(s => s.status === "done"); }
+  function exLevelInfo() {
+    const ex = state.exercise;
+    const done = exDone().length;
+    const weeks = Math.floor(Math.max(0, daysBetween(ex.startDate, todayKey())) / 7);
+    let level = 1;
+    EX_LEVEL_RULES.forEach(r => { if (done >= r.workouts && weeks >= r.weeks) level = r.level; });
+    const next = EX_LEVEL_RULES.find(r => r.level === level + 1) || null;
+    return {
+      level,
+      done,
+      next,
+      workoutsLeft: next ? Math.max(0, next.workouts - done) : 0,
+      dateReady: next ? addDays(ex.startDate, next.weeks * 7) : null
+    };
+  }
+  function exToday() {
+    const ex = state.exercise;
+    const key = todayKey();
+    const doneToday = ex.sessions.find(s => s.status === "done" && s.date === key);
+    const postponedToday = ex.sessions.find(s => s.status === "postponed" && s.date === key);
+    const due = !doneToday && !postponedToday && key >= ex.nextDate;
+    return { key, doneToday, postponedToday, due, n: exDone().length + (doneToday ? 0 : 1) };
+  }
+
+  // ---------- Regras: leitura ----------
+  function readStreak() {
+    const days = state.reading.checkedDays;
+    let key = todayKey();
+    if (!days[key]) key = addDays(key, -1);
+    let n = 0;
+    while (days[key]) { n++; key = addDays(key, -1); }
+    return n;
+  }
+
+  // ---------- Cores das metas personalizadas ----------
+  function setAccent(color) {
+    if (color) document.body.style.setProperty("--accent", color);
+    else document.body.style.removeProperty("--accent");
+  }
+
+  // ---------- Cabeçalho ----------
   function renderSwitcher() {
     const sw = document.getElementById("goalSwitcher");
-    const goals = BUILTIN_GOALS.concat(state.custom.map(g => ({ id: g.id, label: `${g.emoji || "🎯"} ${g.name}` })));
-    sw.innerHTML = goals.map(g => `<button class="goal-btn ${g.id === state.goal && !state.view ? "active" : ""}" data-set-goal="${esc(g.id)}">${esc(g.label)}</button>`).join("")
-      + `<button class="goal-btn add ${state.view === "edit" && !editingId ? "active" : ""}" id="addGoalBtn" title="Nova meta" aria-label="Nova meta">＋</button>`;
-    sw.querySelectorAll("[data-set-goal]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.goal = btn.dataset.setGoal;
-        state.view = null;
-        save(); render();
-      });
-    });
+    const goals = BUILTIN_GOALS.map(g => ({ id: g.id, label: g.label }))
+      .concat(state.custom.map(g => ({ id: g.id, label: `${g.emoji || ""} ${g.name}`.trim() })));
+    sw.innerHTML = goals.map(g => `<button class="${g.id === state.goal && !state.view ? "active" : ""}" data-set-goal="${esc(g.id)}">${esc(g.label)}</button>`).join("")
+      + `<button class="add ${state.view === "edit" && !editingId ? "active" : ""}" id="addGoalBtn" title="Nova meta" aria-label="Nova meta">＋</button>`;
+    sw.querySelectorAll("[data-set-goal]").forEach(btn => btn.addEventListener("click", () => {
+      state.goal = btn.dataset.setGoal;
+      state.view = null;
+      calMonthOffset = 0;
+      save(); render();
+    }));
     document.getElementById("addGoalBtn").addEventListener("click", () => openEditor(null));
   }
 
-  function setTheme() {
+  function setHeader() {
     const custom = findCustom(state.goal);
-    const body = document.body;
-    body.setAttribute("data-goal", custom ? "custom" : state.goal);
-    ["--bg", "--accent", "--accent-dark", "--accent-soft", "--header-bg"].forEach(v => body.style.removeProperty(v));
-    if (custom) {
-      const c = custom.color || "#7c3aed";
-      body.style.setProperty("--accent", c);
-      body.style.setProperty("--accent-dark", mixHex(c, "black", 0.25));
-      body.style.setProperty("--accent-soft", mixHex(c, "white", 0.9));
-      body.style.setProperty("--bg", mixHex(c, "white", 0.95));
-      body.style.setProperty("--header-bg", `linear-gradient(135deg, ${mixHex(c, "black", 0.3)} 0%, ${c} 100%)`);
-    }
+    document.body.setAttribute("data-goal", custom ? "custom" : state.goal);
+    setAccent(custom ? custom.color : null);
     renderSwitcher();
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", !state.view && b.dataset.tab === state.tab));
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", !state.view && b.dataset.tab === state.tab));
+    document.getElementById("headerDate").textContent = fmtLong(todayKey());
 
-    const meta = document.getElementById("metaThemeColor");
     const title = document.getElementById("headerTitle");
-    const badge = document.getElementById("headerBadge");
-    badge.style.display = state.view ? "none" : "";
+    const hp = document.getElementById("hdrProgress");
+    let label = "", done = 0, total = 1;
 
-    if (state.view === "settings") {
-      title.textContent = "Backup e ajustes";
-    } else if (state.view === "edit") {
-      title.textContent = editingId ? "Editar meta" : "Nova meta";
-    } else if (custom) {
-      meta.content = custom.color || "#7c3aed";
+    if (state.view === "settings") title.textContent = "Ajustes";
+    else if (state.view === "edit") title.textContent = editingId ? "Editar meta" : "Nova meta";
+    else if (custom) {
       title.textContent = custom.name;
-      badge.textContent = `${Object.keys(custom.checkedDays).length}/${custom.targetDays} dias`;
-    }
-    if (state.view || custom) return;
-
-    if (state.goal === "diet") {
-      meta.content = "#059669";
-      title.textContent = "Plano Zero Açúcar (15 Dias)";
-      badge.textContent = `${Object.keys(state.diet.checkedDays).length}/15 dias`;
+      done = Object.keys(custom.checkedDays).length; total = custom.targetDays;
+      label = `${done} de ${total} dias`;
+    } else if (state.goal === "diet") {
+      title.textContent = "Cardápio Saudável";
+      done = dietDoneDays(); total = MEAL_PLAN.length;
+      label = `${done} de ${total} dias com todas as refeições`;
     } else if (state.goal === "exercise") {
-      meta.content = "#2563eb";
       title.textContent = "Calistenia & Corrida";
-      badge.textContent = `${Object.keys(state.exercise.checkedDays).length}/${state.exercise.targetDays} dias`;
+      done = exDone().length; total = exTargetWorkouts();
+      label = `${done} de ${total} treinos`;
     } else {
-      meta.content = "#b45309";
-      title.textContent = "Leitura — Domínio Guiado";
-      badge.textContent = `${Object.keys(state.reading.checkedDays).length}/${state.reading.targetDays} dias`;
+      title.textContent = "Leitura";
+      done = Object.keys(state.reading.checkedDays).length; total = state.reading.targetDays;
+      label = `${done} de ${total} dias de leitura`;
     }
+    hp.style.display = state.view ? "none" : "";
+    document.getElementById("hpLabel").textContent = label;
+    const p = pct(done / total * 100);
+    document.getElementById("hpPct").textContent = `${p}%`;
+    document.getElementById("hpFill").style.width = `${p}%`;
   }
 
   function render() {
-    setTheme();
+    setHeader();
     const el = document.getElementById("appContent");
-    const key = todayKey();
-
     if (state.view === "settings") return renderSettings(el);
     if (state.view === "edit") return renderEditor(el);
 
     const custom = findCustom(state.goal);
-    if (custom) renderCustom(el, custom, key);
+    if (custom) renderCustom(el, custom);
     else if (state.goal === "diet") renderDiet(el);
-    else if (state.goal === "exercise") renderExercise(el, key);
-    else renderReading(el, key);
-
-    // Autoeficácia (Bandura): nota de confiança diária em todas as metas
-    if (state.tab === "today") appendConfidenceCard(el, state.goal, key);
-    if (state.tab === "progress") appendConfidenceTrend(el, state.goal);
+    else if (state.goal === "exercise") renderExercise(el);
+    else renderReading(el);
   }
 
-  // ---------- Autoeficácia: nota de confiança 0–10 ----------
-  function appendConfidenceCard(el, goalId, key) {
+  // ---------- Componentes ----------
+  function checkRow(attr, id, checked, label, sub) {
+    return `
+      <label class="row-item">
+        <input type="checkbox" class="check" ${attr}="${esc(id)}" ${checked ? "checked" : ""} />
+        <span class="grow ${checked ? "done-text" : ""}">${esc(label)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</span>
+      </label>`;
+  }
+
+  function confidenceHTML(goalId, key) {
     const val = (state.confidence[goalId] || {})[key];
     const has = typeof val === "number";
-    el.insertAdjacentHTML("beforeend", `
-      <div class="card" id="confidenceCard">
-        <h2>🧠 Confiança de hoje</h2>
-        <p class="muted">De 0 a 10, quão confiante você está de que consegue cumprir o passo de hoje?</p>
+    return `
+      <div class="section-title">Confiança</div>
+      <div class="card">
+        <p class="muted small">De 0 a 10, quão confiante você está de que consegue cumprir o passo de hoje?</p>
         <div class="conf-grid">
-          ${Array.from({ length: 11 }, (_, i) => `<button class="conf-btn ${has && val === i ? "active" : ""}" data-conf="${i}">${i}</button>`).join("")}
+          ${Array.from({ length: 11 }, (_, i) => `<button class="conf-btn ${has && val === i ? "active" : ""}" data-conf="${i}" data-conf-goal="${esc(goalId)}" data-conf-key="${key}">${i}</button>`).join("")}
         </div>
         <div class="conf-scale"><span>Nada confiante</span><span>Totalmente</span></div>
-        ${has && val < 7 ? `<div class="tip">Confiança abaixo de 7 é sinal de que o passo está grande demais. Use o plano mínimo hoje ou volte um nível: pequenas vitórias seguidas é que constroem a autoeficácia.</div>` : ""}
-        ${has && val >= 9 ? `<div class="tip">Confiança alta e estável por vários dias é o momento de subir um degrau.</div>` : ""}
-      </div>
-    `);
-    el.querySelectorAll("[data-conf]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (!state.confidence[goalId]) state.confidence[goalId] = {};
-        const n = Number(btn.dataset.conf);
-        if (state.confidence[goalId][key] === n) delete state.confidence[goalId][key];
-        else state.confidence[goalId][key] = n;
-        save(); render();
-      });
-    });
+        ${has && val < 7 ? `<div class="tip">Abaixo de 7 é sinal de que o passo está grande demais. Diminua o desafio hoje: pequenas vitórias seguidas é que constroem a confiança.</div>` : ""}
+        ${has && val >= 9 ? `<div class="tip">Confiança alta por vários dias seguidos indica que você está pronto para o próximo nível.</div>` : ""}
+      </div>`;
+  }
+  function bindConfidence(el) {
+    el.querySelectorAll("[data-conf]").forEach(btn => btn.addEventListener("click", () => {
+      const g = btn.dataset.confGoal, k = btn.dataset.confKey, n = Number(btn.dataset.conf);
+      if (!state.confidence[g]) state.confidence[g] = {};
+      if (state.confidence[g][k] === n) delete state.confidence[g][k];
+      else state.confidence[g][k] = n;
+      save(); render();
+    }));
   }
 
-  function appendConfidenceTrend(el, goalId) {
+  function confidenceTrendHTML(goalId) {
     const data = state.confidence[goalId] || {};
     const days = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      days.push(todayKey(d));
-    }
+    for (let i = 13; i >= 0; i--) days.push(addDays(todayKey(), -i));
     const vals = days.map(k => data[k]);
     const filled = vals.filter(v => typeof v === "number");
-    const avg = filled.length ? (filled.reduce((a, b) => a + b, 0) / filled.length).toFixed(1) : null;
-    el.insertAdjacentHTML("beforeend", `
+    const avg = filled.length ? (filled.reduce((a, b) => a + b, 0) / filled.length).toFixed(1).replace(".", ",") : null;
+    return `
+      <div class="section-title">Confiança · últimos 14 dias</div>
       <div class="card">
-        <h2>🧠 Confiança — últimos 14 dias</h2>
-        <p class="muted">${avg !== null ? `Média: <strong>${avg}</strong> em ${filled.length} registro(s).` : "Nenhum registro ainda. Marque sua confiança na aba Hoje."}</p>
-        <div class="trend">
+        <p class="muted small">${avg !== null ? `Média <strong style="color:var(--label)">${avg}</strong> em ${filled.length} registro(s).` : "Nenhum registro ainda. Marque sua confiança na aba Hoje."}</p>
+        <div class="chart">
           ${vals.map(v => typeof v === "number"
-            ? `<div class="trend-col"><span class="trend-val">${v}</span><div class="trend-bar" style="height:${Math.max(4, v * 10)}%"></div></div>`
-            : `<div class="trend-col"><div class="trend-bar empty"></div></div>`).join("")}
+            ? `<div class="col"><span class="v">${v}</span><div class="b" style="height:${Math.max(3, v * 10)}%"></div></div>`
+            : `<div class="col"><div class="b empty"></div></div>`).join("")}
         </div>
-        <div class="trend-labels">${days.map(k => `<span>${k.slice(8)}</span>`).join("")}</div>
-      </div>
-    `);
+        <div class="chart-labels">${days.map(k => `<span>${k.slice(8)}</span>`).join("")}</div>
+      </div>`;
+  }
+
+  function monthCalendarHTML(isDone, opts = {}) {
+    const base = new Date();
+    base.setDate(1);
+    base.setMonth(base.getMonth() + calMonthOffset);
+    const y = base.getFullYear(), m = base.getMonth();
+    const first = new Date(y, m, 1).getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    const today = todayKey();
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push(`<div></div>`);
+    for (let d = 1; d <= days; d++) {
+      const key = todayKey(new Date(y, m, d));
+      const cls = [isDone(key) ? "done" : (opts.isPartial && opts.isPartial(key) ? "partial" : ""), key === today ? "today" : "", key > today ? "muted-cell" : ""].join(" ");
+      cells.push(`<div class="cell ${cls}">${d}</div>`);
+    }
+    const t0 = base.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    const title = t0.charAt(0).toUpperCase() + t0.slice(1);
+    return `
+      <div class="card">
+        <div class="cal-head">
+          <button class="nav-arrow" id="calPrev" aria-label="Mês anterior">‹</button>
+          <strong>${title}</strong>
+          <button class="nav-arrow" id="calNext" aria-label="Próximo mês" ${calMonthOffset >= 0 ? "disabled" : ""}>›</button>
+        </div>
+        <div class="grid7">
+          ${["D", "S", "T", "Q", "Q", "S", "S"].map(d => `<div class="dow">${d}</div>`).join("")}
+          ${cells.join("")}
+        </div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Cumprido</span>${opts.isPartial ? `<span><i style="background:var(--accent-soft)"></i>Parcial</span>` : ""}<span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Hoje</span></div>
+      </div>`;
+  }
+  function bindMonthNav() {
+    document.getElementById("calPrev")?.addEventListener("click", () => { calMonthOffset--; render(); });
+    document.getElementById("calNext")?.addEventListener("click", () => { calMonthOffset = Math.min(0, calMonthOffset + 1); render(); });
+  }
+
+  function dropSVG() {
+    return `<svg viewBox="0 0 24 24"><path d="M12 2.8C12 2.8 5.2 10.4 5.2 15a6.8 6.8 0 0 0 13.6 0C18.8 10.4 12 2.8 12 2.8z"/></svg>`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove("show"), 4500);
+  }
+
+  // ---------- Alimentação ----------
+  function renderDiet(el) {
+    const d = state.diet.selectedDay;
+    const plan = MEAL_PLAN[d - 1];
+    const dateKey = dietDateKey(d);
+    const checks = state.diet.mealChecks[d] || {};
+    const water = state.diet.waterMl[d] || 0;
+    const glasses = Math.round(water / GLASS_ML);
+    const totalGlasses = WATER_GOAL / GLASS_ML;
+
+    if (state.tab === "today") {
+      el.innerHTML = `
+        <div class="day-nav">
+          <button class="nav-arrow" id="prevDayBtn" ${d === 1 ? "disabled" : ""} aria-label="Dia anterior">‹</button>
+          <div class="center"><strong>Dia ${d} de ${MEAL_PLAN.length}</strong><span>${esc(fmtLong(dateKey))}${dateKey === todayKey() ? " · hoje" : ""}</span></div>
+          <button class="nav-arrow" id="nextDayBtn" ${d === MEAL_PLAN.length ? "disabled" : ""} aria-label="Próximo dia">›</button>
+        </div>
+        ${quoteHTML(DIET_QUOTES[(d - 1) % DIET_QUOTES.length])}
+
+        <div class="section-title">Refeições · ${dietMealPct(d)}%</div>
+        <div class="group">
+          ${MEALS.map(m => checkRow("data-diet-check", m.id, checks[m.id], m.label, m.text(plan))).join("")}
+        </div>
+
+        <div class="section-title">Hidratação</div>
+        <div class="card">
+          <div class="water-head">
+            <strong>${glasses} de ${totalGlasses} copos</strong>
+            <span class="muted small">${(water).toLocaleString("pt-BR")} ml de ${WATER_GOAL.toLocaleString("pt-BR")} ml</span>
+          </div>
+          <div class="drops">
+            ${Array.from({ length: totalGlasses }, (_, i) => `<button class="drop ${i < glasses ? "full" : ""}" data-drop="${i}" aria-label="Copo ${i + 1}">${dropSVG()}</button>`).join("")}
+          </div>
+        </div>
+        <p class="section-foot">Cada gota é um copo de 250 ml. Toque para marcar.</p>
+
+        ${confidenceHTML("diet", dateKey)}
+      `;
+      document.getElementById("prevDayBtn").addEventListener("click", () => { state.diet.selectedDay = Math.max(1, d - 1); save(); render(); });
+      document.getElementById("nextDayBtn").addEventListener("click", () => { state.diet.selectedDay = Math.min(MEAL_PLAN.length, d + 1); save(); render(); });
+      el.querySelectorAll("[data-drop]").forEach(b => b.addEventListener("click", () => {
+        const i = Number(b.dataset.drop);
+        const next = (i + 1 === glasses) ? i : i + 1;
+        state.diet.waterMl[d] = next * GLASS_ML;
+        save(); render();
+      }));
+      el.querySelectorAll("[data-diet-check]").forEach(cb => cb.addEventListener("change", () => {
+        if (!state.diet.mealChecks[d]) state.diet.mealChecks[d] = {};
+        state.diet.mealChecks[d][cb.dataset.dietCheck] = cb.checked;
+        save(); render();
+      }));
+      bindConfidence(el);
+    } else if (state.tab === "calendar") {
+      const today = todayKey();
+      el.innerHTML = `
+        <div class="section-title">Cardápio de ${MEAL_PLAN.length} dias</div>
+        <div class="card">
+          <div class="grid5">
+            ${MEAL_PLAN.map(p => {
+              const s = dietMealPct(p.day);
+              const key = dietDateKey(p.day);
+              return `<button class="tile ${s === 100 ? "done" : s > 0 ? "partial" : ""} ${key === today ? "current" : ""}" data-pick-day="${p.day}">${p.day}<span>${fmtShort(key)}</span></button>`;
+            }).join("")}
+          </div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Todas as refeições</span><span><i style="background:var(--accent-soft)"></i>Parcial</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Hoje</span></div>
+        </div>
+        <p class="section-foot">Toque em um dia para abrir o cardápio.</p>
+      `;
+      el.querySelectorAll("[data-pick-day]").forEach(c => c.addEventListener("click", () => {
+        state.diet.selectedDay = Number(c.dataset.pickDay);
+        state.tab = "today";
+        save(); render();
+      }));
+    } else if (state.tab === "progress") {
+      const today = todayKey();
+      const days = MEAL_PLAN.filter(p => dietDateKey(p.day) <= today).map(p => p.day);
+      const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+      const meals = avg(days.map(dietMealPct));
+      const waterA = avg(days.map(dietWaterPct));
+      const confs = days.map(dietConf).filter(v => v !== null);
+      const confA = confs.length ? (confs.reduce((a, b) => a + b, 0) / confs.length).toFixed(1).replace(".", ",") : "–";
+      el.innerHTML = `
+        <div class="section-title">Panorama geral</div>
+        ${days.length ? `
+        <div class="stats">
+          <div class="stat"><div class="v">${meals}%</div><div class="k">🍽️ Alimentação</div></div>
+          <div class="stat"><div class="v" style="color:var(--water)">${waterA}%</div><div class="k">💧 Água</div></div>
+          <div class="stat"><div class="v">${confA}</div><div class="k">🧠 Confiança</div></div>
+        </div>
+        <div class="section-title">Aproveitamento por dia</div>
+        <div class="card">
+          <p class="muted small">Média de alimentação, água e confiança em cada dia do cardápio.</p>
+          <div class="chart">
+            ${MEAL_PLAN.map(p => days.includes(p.day)
+              ? `<div class="col"><span class="v">${dietScore(p.day)}</span><div class="b" style="height:${Math.max(3, dietScore(p.day))}%"></div></div>`
+              : `<div class="col"><div class="b empty"></div></div>`).join("")}
+          </div>
+          <div class="chart-labels">${MEAL_PLAN.map(p => `<span>${p.day}</span>`).join("")}</div>
+        </div>
+        <div class="section-title">Histórico</div>
+        <div class="group flat">
+          ${days.slice().reverse().map(day => {
+            const c = dietConf(day);
+            return `
+            <div class="row-item" style="display:block;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <strong style="font-weight:600;">Dia ${day} · ${fmtShort(dietDateKey(day))}</strong>
+                <span class="badge">${dietScore(day)}%</span>
+              </div>
+              <div class="mini"><span>🍽️</span><div class="bar"><div style="width:${dietMealPct(day)}%"></div></div><span class="n">${dietMealPct(day)}%</span></div>
+              <div class="mini"><span>💧</span><div class="bar"><div style="width:${dietWaterPct(day)}%;background:var(--water)"></div></div><span class="n">${dietWaterPct(day)}%</span></div>
+              <div class="mini"><span>🧠</span><div class="bar"><div style="width:${c === null ? 0 : c * 10}%;background:#af52de"></div></div><span class="n">${c === null ? "–" : c + "/10"}</span></div>
+            </div>`;
+          }).join("")}
+        </div>` : `<div class="card"><p class="muted">O cardápio começa em ${fmtBR(DIET_START)}. O panorama aparece a partir do primeiro dia.</p></div>`}
+        <div class="mt"></div>
+        <button class="btn danger block mt" id="resetDietBtn">Zerar dados de alimentação</button>
+      `;
+      document.getElementById("resetDietBtn").addEventListener("click", () => {
+        if (confirm("Tem certeza que deseja zerar os dados de alimentação?")) {
+          state.diet = { selectedDay: 1, mealChecks: {}, waterMl: {} };
+          delete state.confidence.diet;
+          normalizeState();
+          save(); render();
+        }
+      });
+    } else {
+      el.innerHTML = `
+        <div class="section-title">Guia prático de alimentação</div>
+        <input type="text" id="guideSearch" placeholder="Buscar (ex: lentilha, jejum, sardinha)" />
+        <div id="guideList" class="mt">
+          ${DIET_GUIDES.map(g => `
+            <details class="acc" data-guide-title="${esc((g.title + " " + g.body).toLowerCase())}">
+              <summary>${g.title}</summary>
+              <div class="acc-body">${g.body}</div>
+            </details>`).join("")}
+        </div>
+      `;
+      document.getElementById("guideSearch").addEventListener("input", e => {
+        const q = e.target.value.toLowerCase();
+        el.querySelectorAll("#guideList details").forEach(det => { det.style.display = det.dataset.guideTitle.includes(q) ? "" : "none"; });
+      });
+    }
+  }
+
+  // ---------- Exercícios ----------
+  function ytId(url) {
+    const m = /(?:youtu\.be\/|shorts\/|[?&]v=|embed\/)([\w-]{11})/.exec(url || "");
+    return m ? m[1] : null;
+  }
+  const titleFetchTried = new Set();
+  async function fetchVideoTitle(v) {
+    if (v.realTitle || titleFetchTried.has(v.url)) return;
+    titleFetchTried.add(v.url);
+    const enc = encodeURIComponent(v.url);
+    for (const api of [`https://www.youtube.com/oembed?format=json&url=${enc}`, `https://noembed.com/embed?url=${enc}`]) {
+      try {
+        const res = await fetch(api);
+        if (!res.ok) continue;
+        const j = await res.json();
+        if (j && j.title) {
+          v.realTitle = j.title;
+          save();
+          const node = document.querySelector(`[data-vid-title="${CSS.escape(v.url)}"]`);
+          if (node) node.textContent = j.title;
+          return;
+        }
+      } catch (e) { /* sem internet ou bloqueado: mantém o título salvo */ }
+    }
+  }
+
+  function renderExercise(el) {
+    const ex = state.exercise;
+    const info = exLevelInfo();
+    const lvl = EXERCISE_LEVELS[info.level];
+    const t = exToday();
+    const total = exTargetWorkouts();
+
+    if (state.tab === "today") {
+      const checks = ex.todayChecks[t.key] || {};
+      let main = "";
+      if (t.doneToday) {
+        main = `
+          <div class="section-title">Treino ${t.doneToday.n} de ${total} · concluído</div>
+          <div class="group">${EX_ITEMS.map(i => checkRow("data-ex-check", i.id, checks[i.id], i.label, i.sub)).join("")}</div>
+          <p class="section-foot">Muito bem! O próximo treino é ${relDay(ex.nextDate)} (${fmtShort(ex.nextDate)}). Desmarque um item para desfazer.</p>`;
+      } else if (t.postponedToday) {
+        main = `
+          <div class="section-title">Treino ${t.n} de ${total}</div>
+          <div class="card center-text">
+            <div style="font-size:40px;">⏭️</div>
+            <h2>Treino adiado para amanhã</h2>
+            <p class="muted">${esc(fmtLong(ex.nextDate))}</p>
+            <button class="btn tinted mt" id="undoPostpone">Desfazer e treinar hoje</button>
+          </div>`;
+      } else if (t.due) {
+        const late = daysBetween(ex.nextDate, t.key);
+        main = `
+          <div class="section-title">Treino ${t.n} de ${total} · Nível ${info.level}</div>
+          <div class="card">
+            <h2>${esc(lvl.name.replace(/^Nível \d — /, ""))}</h2>
+            <p class="muted small">${esc(lvl.desc)}</p>
+            ${late > 0 ? `<p class="mt"><span class="badge orange">Previsto para ${fmtShort(ex.nextDate)}</span></p>` : ""}
+          </div>
+          <div class="group mt">${EX_ITEMS.map(i => checkRow("data-ex-check", i.id, checks[i.id], i.label, i.sub)).join("")}</div>
+          <p class="section-foot">O treino conta quando os três itens estiverem marcados.</p>
+          <button class="btn gray block mt" id="postponeBtn">Não consigo hoje · adiar para amanhã</button>`;
+      } else {
+        main = `
+          <div class="section-title">Dia de descanso</div>
+          <div class="card center-text">
+            <div style="font-size:40px;">😌</div>
+            <h2>Recuperação também é treino</h2>
+            <p class="muted">Próximo: Treino ${t.n} ${relDay(ex.nextDate)}, ${esc(fmtLong(ex.nextDate))}.</p>
+            <button class="link-btn mt" id="anticipateBtn">Treinar hoje mesmo assim</button>
+          </div>`;
+      }
+      el.innerHTML = `
+        ${quoteHTML(quoteOfDay(EXERCISE_QUOTES))}
+        ${main}
+        ${confidenceHTML("exercise", t.key)}
+      `;
+      el.querySelectorAll("[data-ex-check]").forEach(cb => cb.addEventListener("change", () => {
+        if (!ex.todayChecks[t.key]) ex.todayChecks[t.key] = {};
+        ex.todayChecks[t.key][cb.dataset.exCheck] = cb.checked;
+        const all = EX_ITEMS.every(i => ex.todayChecks[t.key][i.id]);
+        if (t.doneToday && !all) {
+          ex.sessions = ex.sessions.filter(s => s !== t.doneToday);
+          ex.nextDate = t.key;
+        } else if (!t.doneToday && all) {
+          ex.sessions.push({ n: exDone().length + 1, date: t.key, status: "done" });
+          ex.nextDate = addDays(t.key, 2);
+          showToast(`💪 Treino ${t.n} concluído! Próximo em ${fmtShort(ex.nextDate)}.`);
+        }
+        save(); render();
+      }));
+      document.getElementById("postponeBtn")?.addEventListener("click", () => {
+        ex.sessions.push({ n: t.n, date: t.key, status: "postponed" });
+        ex.nextDate = addDays(t.key, 1);
+        save(); render();
+      });
+      document.getElementById("undoPostpone")?.addEventListener("click", () => {
+        ex.sessions = ex.sessions.filter(s => s !== t.postponedToday);
+        ex.nextDate = t.key;
+        save(); render();
+      });
+      document.getElementById("anticipateBtn")?.addEventListener("click", () => { ex.nextDate = t.key; save(); render(); });
+      bindConfidence(el);
+    } else if (state.tab === "calendar") {
+      const done = exDone().length;
+      el.innerHTML = `
+        <div class="section-title">Treinos da meta · dia sim, dia não</div>
+        <div class="card">
+          <div class="grid5">
+            ${Array.from({ length: total }, (_, i) => {
+              const n = i + 1;
+              const cls = n <= done ? "done" : n === done + 1 ? "current" : "";
+              return `<div class="tile ${cls}">${n}</div>`;
+            }).join("")}
+          </div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Próximo</span></div>
+        </div>
+        <p class="section-foot">${done} de ${total} treinos feitos.</p>
+      `;
+    } else if (state.tab === "progress") {
+      const done = exDone().length;
+      const postponed = ex.sessions.filter(s => s.status === "postponed").length;
+      const hist = ex.sessions.slice().sort((a, b) => (b.date + (b.status === "done" ? 1 : 0)).localeCompare(a.date + (a.status === "done" ? 1 : 0)));
+      el.innerHTML = `
+        <div class="section-title">Resumo</div>
+        <div class="stats">
+          <div class="stat"><div class="v">${done}</div><div class="k">Treinos feitos</div></div>
+          <div class="stat"><div class="v">${postponed}</div><div class="k">Adiamentos</div></div>
+          <div class="stat"><div class="v">${info.level}</div><div class="k">Nível atual</div></div>
+        </div>
+
+        <div class="section-title">Nível automático</div>
+        <div class="card">
+          <h2>${esc(lvl.name)}</h2>
+          <p class="muted small">${esc(lvl.desc)}</p>
+          ${info.next ? `
+            <div class="mini" style="grid-template-columns:1fr 70px;margin-top:12px;"><div class="bar"><div style="width:${pct(done / info.next.workouts * 100)}%"></div></div><span class="n">${Math.min(done, info.next.workouts)}/${info.next.workouts} treinos</span></div>
+            <p class="muted small mt">Nível ${info.next.level} libera com ${info.next.workouts} treinos${info.workoutsLeft ? ` (faltam ${info.workoutsLeft})` : " ✓"} e a partir de ${fmtBR(info.dateReady)}${todayKey() >= info.dateReady ? " ✓" : ""}.</p>`
+          : `<p class="muted small mt">Você chegou ao último nível. Agora é manter.</p>`}
+        </div>
+
+        <div class="section-title">Duração da meta</div>
+        <div class="card">
+          <div class="pills" style="margin-top:0;">
+            ${[30, 60, 90, 180].map(d => `<button class="pill ${ex.targetDays === d ? "active" : ""}" data-ex-days="${d}">${Math.ceil(d / 2)} treinos</button>`).join("")}
+          </div>
+          <p class="muted small mt">Um treino a cada dois dias: ${total} treinos ≈ ${ex.targetDays} dias.</p>
+        </div>
+
+        <div class="section-title">Histórico</div>
+        ${hist.length ? `<div class="group flat">
+          ${hist.map(s => `
+            <div class="row-item">
+              <span class="grow">Treino ${s.n}<span class="sub">${esc(fmtLong(s.date))}</span></span>
+              ${s.status === "done" ? `<span class="badge">Feito</span>` : `<span class="badge orange">Adiado</span>`}
+            </div>`).join("")}
+        </div>` : `<div class="card"><p class="muted">Nenhum treino registrado ainda.</p></div>`}
+
+        ${confidenceTrendHTML("exercise")}
+      `;
+      el.querySelectorAll("[data-ex-days]").forEach(b => b.addEventListener("click", () => { ex.targetDays = Number(b.dataset.exDays); save(); render(); }));
+    } else {
+      el.innerHTML = `
+        <div class="section-title">Vídeos de modelagem e dicas</div>
+        <div class="videos">
+          ${ex.videos.map((v, idx) => {
+            const id = ytId(v.url);
+            return `
+            <div class="video">
+              <a href="${esc(v.url)}" target="_blank" rel="noopener" style="display:block;">
+                <div class="thumb" style="${id ? `background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')` : ""}"></div>
+              </a>
+              <div class="meta">
+                <strong data-vid-title="${esc(v.url)}">${esc(v.realTitle || v.title)}</strong>
+                <button class="del" data-del-vid="${idx}">Remover</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="section-title">Adicionar vídeo</div>
+        <div class="card">
+          <input type="url" id="newVidUrl" placeholder="Link do YouTube" />
+          <input type="text" id="newVidTitle" placeholder="Título (opcional)" class="mt" />
+          <button class="btn block mt" id="addVidBtn">Adicionar</button>
+        </div>
+      `;
+      el.querySelectorAll("[data-del-vid]").forEach(b => b.addEventListener("click", () => {
+        if (!confirm("Remover este vídeo?")) return;
+        ex.videos.splice(Number(b.dataset.delVid), 1);
+        save(); render();
+      }));
+      document.getElementById("addVidBtn").addEventListener("click", () => {
+        const url = document.getElementById("newVidUrl").value.trim();
+        if (!url) return;
+        const title = document.getElementById("newVidTitle").value.trim();
+        ex.videos.push({ title: title || "Vídeo do YouTube", url, realTitle: title || undefined });
+        save(); render();
+      });
+      ex.videos.forEach(fetchVideoTitle);
+    }
+  }
+
+  // ---------- Leitura ----------
+  let timerTotal = READING_LEVELS[state.reading.level].minutes * 60;
+  let timerLeft = timerTotal;
+  let timerEnd = null; // horário em ms em que termina (quando rodando)
+  let timerTick = null;
+  let audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      // som silencioso para liberar o áudio no iPhone
+      const b = audioCtx.createBuffer(1, 1, 22050);
+      const s = audioCtx.createBufferSource();
+      s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+    } catch (e) {}
+  }
+  // Som suave de sino (três notas), repetido duas vezes
+  function playChime() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime + 0.05;
+      const notes = [659.25, 783.99, 1046.5];
+      [0, 2.4].forEach(rep => {
+        notes.forEach((f, i) => {
+          const t0 = now + rep + i * 0.42;
+          [1, 2].forEach((harm, h) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.value = f * harm;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(h ? 0.025 : 0.16, t0 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t0); o.stop(t0 + 2.3);
+          });
+        });
+      });
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([200, 120, 200]);
+  }
+
+  function timerRemaining() {
+    return timerEnd ? Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000)) : timerLeft;
+  }
+  function fmtTime(sec) {
+    return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }
+  function updateTimerUI() {
+    const left = timerRemaining();
+    const tEl = document.getElementById("timerDisplay");
+    const ring = document.getElementById("timerProg");
+    if (tEl) tEl.textContent = fmtTime(left);
+    if (ring) ring.style.strokeDashoffset = String(565.48 * (1 - left / timerTotal));
+  }
+  function stopTick() { clearInterval(timerTick); timerTick = null; }
+  function onTimerTick() {
+    if (timerRemaining() <= 0) {
+      stopTick();
+      timerEnd = null;
+      timerLeft = 0;
+      finishReading();
+    } else {
+      updateTimerUI();
+    }
+  }
+  function finishReading() {
+    const key = todayKey();
+    const rd = state.reading;
+    if (!rd.todayChecks[key]) rd.todayChecks[key] = {};
+    rd.todayChecks[key].readDone = true;
+    rd.checkedDays[key] = true;
+    save();
+    playChime();
+    showToast("⏰ Tempo concluído! Leitura de hoje marcada.");
+    timerLeft = timerTotal;
+    if (state.goal === "reading" && !state.view) render();
+  }
+
+  function renderReading(el) {
+    const rd = state.reading;
+    const lvl = READING_LEVELS[rd.level];
+    const key = todayKey();
+    const checks = rd.todayChecks[key] || {};
+    const running = !!timerEnd;
+
+    if (state.tab === "today") {
+      const left = timerRemaining();
+      el.innerHTML = `
+        ${quoteHTML(quoteOfDay(READING_QUOTES))}
+
+        <div class="section-title">Cronômetro · ${esc(lvl.name.replace(/ — .*/, ""))}</div>
+        <div class="card">
+          <p class="muted small">${esc(lvl.desc)}</p>
+          <div class="pills">
+            ${[5, 10, 15, 20, 30].map(m => `<button class="pill ${timerTotal === m * 60 ? "active" : ""}" data-set-min="${m}">${m} min</button>`).join("")}
+          </div>
+          <div class="timer-ring">
+            <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="90"/><circle class="prog" id="timerProg" cx="100" cy="100" r="90" stroke-dasharray="565.48" stroke-dashoffset="${565.48 * (1 - left / timerTotal)}"/></svg>
+            <div class="time" id="timerDisplay">${fmtTime(left)}</div>
+          </div>
+          <div class="btn-row fill">
+            <button class="btn gray" id="resetTimerBtn">Zerar</button>
+            <button class="btn" id="toggleTimerBtn">${running ? "Pausar" : (left < timerTotal ? "Continuar" : "Iniciar")}</button>
+          </div>
+        </div>
+        <div class="group mt">
+          ${checkRow("data-read-check", "readDone", checks.readDone, "Leitura de hoje concluída", "Marca sozinho quando o cronômetro termina.")}
+        </div>
+
+        <div class="section-title">Ritual · ${esc(fmtLong(key))}</div>
+        <div class="group">
+          ${READ_ITEMS.map(i => checkRow("data-read-check", i.id, checks[i.id], i.label, i.sub)).join("")}
+        </div>
+
+        ${confidenceHTML("reading", key)}
+      `;
+      el.querySelectorAll("[data-set-min]").forEach(b => b.addEventListener("click", () => {
+        stopTick(); timerEnd = null;
+        timerTotal = timerLeft = Number(b.dataset.setMin) * 60;
+        render();
+      }));
+      document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+        if (timerEnd) {
+          timerLeft = timerRemaining();
+          timerEnd = null;
+          stopTick();
+        } else {
+          unlockAudio();
+          if (timerLeft <= 0) timerLeft = timerTotal;
+          timerEnd = Date.now() + timerLeft * 1000;
+          stopTick();
+          timerTick = setInterval(onTimerTick, 250);
+        }
+        render();
+      });
+      document.getElementById("resetTimerBtn").addEventListener("click", () => {
+        stopTick(); timerEnd = null; timerLeft = timerTotal; render();
+      });
+      el.querySelectorAll("[data-read-check]").forEach(cb => cb.addEventListener("change", () => {
+        if (!rd.todayChecks[key]) rd.todayChecks[key] = {};
+        rd.todayChecks[key][cb.dataset.readCheck] = cb.checked;
+        if (cb.dataset.readCheck === "readDone") {
+          if (cb.checked) rd.checkedDays[key] = true;
+          else delete rd.checkedDays[key];
+        }
+        save(); render();
+      }));
+      bindConfidence(el);
+    } else if (state.tab === "calendar") {
+      el.innerHTML = `
+        <div class="section-title">Dias de leitura</div>
+        ${monthCalendarHTML(k => !!rd.checkedDays[k])}
+        <p class="section-foot">Sequência atual: <strong>${readStreak()} dia(s)</strong> seguidos.</p>
+      `;
+      bindMonthNav();
+    } else if (state.tab === "progress") {
+      const done = Object.keys(rd.checkedDays).length;
+      el.innerHTML = `
+        <div class="section-title">Resumo</div>
+        <div class="stats">
+          <div class="stat"><div class="v">${done}</div><div class="k">Dias lidos</div></div>
+          <div class="stat"><div class="v">${readStreak()}</div><div class="k">Sequência</div></div>
+          <div class="stat"><div class="v">${rd.level}</div><div class="k">Nível</div></div>
+        </div>
+        <div class="section-title">Duração da meta</div>
+        <div class="card">
+          <div class="pills" style="margin-top:0;">
+            ${[15, 30, 60, 90].map(d => `<button class="pill ${rd.targetDays === d ? "active" : ""}" data-read-days="${d}">${d} dias</button>`).join("")}
+          </div>
+        </div>
+        <div class="section-title">Seu nível</div>
+        <div class="card">
+          <div class="pills" style="margin-top:0;">
+            ${[1, 2, 3, 4].map(l => `<button class="pill ${rd.level === l ? "active" : ""}" data-read-level="${l}">Nível ${l}</button>`).join("")}
+          </div>
+          <p class="muted small mt">${esc(lvl.name)}: ${esc(lvl.desc)}</p>
+        </div>
+        ${confidenceTrendHTML("reading")}
+      `;
+      el.querySelectorAll("[data-read-days]").forEach(b => b.addEventListener("click", () => { rd.targetDays = Number(b.dataset.readDays); save(); render(); }));
+      el.querySelectorAll("[data-read-level]").forEach(b => b.addEventListener("click", () => {
+        rd.level = Number(b.dataset.readLevel);
+        if (!timerEnd) timerTotal = timerLeft = READING_LEVELS[rd.level].minutes * 60;
+        save(); render();
+      }));
+    } else {
+      el.innerHTML = `
+        <div class="section-title">Domínio guiado na leitura (Bandura)</div>
+        <div class="group flat">
+          <div class="row-item"><span class="grow"><strong>1. Modelagem</strong><span class="sub">Livro sempre visível na mesa, celular longe e horário fixo.</span></span></div>
+          <div class="row-item"><span class="grow"><strong>2. Ambiente de apoio</strong><span class="sub">Silêncio absoluto, celular em outro cômodo, livro aberto com marcador.</span></span></div>
+          <div class="row-item"><span class="grow"><strong>3. Escada de micro-passos</strong><span class="sub">Nível 1: 5 min e pare no alarme. Nível 2: 10–15 min quando os 5 min estiverem automáticos. Nível 3: 20–30 min ou 1 capítulo curto. Nível 4: em dias corridos, volte para 5 min só para não quebrar.</span></span></div>
+        </div>
+      `;
+    }
   }
 
   // ---------- Metas personalizadas ----------
@@ -780,7 +1526,8 @@
     return true;
   }
 
-  function renderCustom(el, goal, key) {
+  function renderCustom(el, goal) {
+    const key = todayKey();
     const levels = goal.levels.length ? goal.levels : [{ name: "Nível 1", desc: "" }];
     const lvlIdx = Math.min(Math.max(1, goal.level || 1), levels.length);
     const lvl = levels[lvlIdx - 1];
@@ -789,68 +1536,40 @@
 
     if (state.tab === "today") {
       el.innerHTML = `
-        ${goal.why ? `<div class="quote-box">"${esc(goal.why)}"</div>` : ""}
-        <div class="card">
-          <h2>🎯 Passo de hoje (Nível ${lvlIdx} — ${esc(lvl.name)})</h2>
-          ${lvl.desc ? `<p class="muted">${esc(lvl.desc)}</p>` : ""}
-          ${items.map((it, i) => `
-            <label class="check-item ${checks[i] ? "done" : ""}">
-              <input type="checkbox" data-custom-check="${i}" ${checks[i] ? "checked" : ""} />
-              <span>${esc(it)}</span>
-            </label>
-          `).join("")}
+        ${goal.why ? `<div class="quote"><p>${esc(goal.why)}</p><cite>— meu porquê</cite></div>` : quoteHTML(quoteOfDay(ALL_QUOTES, 3))}
+        <div class="section-title">Passo de hoje · Nível ${lvlIdx} — ${esc(lvl.name)}</div>
+        <div class="group">
+          ${items.map((it, i) => checkRow("data-custom-check", i, checks[i], it, i === 0 && lvl.desc ? lvl.desc : "")).join("")}
         </div>
-        <div class="card">
-          <h2>📝 Notas do dia</h2>
-          <textarea id="customNote" rows="2" placeholder="O que ajudou ou atrapalhou hoje?">${esc((goal.notes || {})[key] || "")}</textarea>
-        </div>
+        ${confidenceHTML(goal.id, key)}
       `;
-      el.querySelectorAll("[data-custom-check]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          if (!goal.todayChecks[key]) goal.todayChecks[key] = {};
-          goal.todayChecks[key][cb.dataset.customCheck] = cb.checked;
-          if (customDone(goal, key)) goal.checkedDays[key] = true;
-          else delete goal.checkedDays[key];
-          save(); render();
-        });
-      });
-      document.getElementById("customNote").addEventListener("input", e => {
-        if (!goal.notes) goal.notes = {};
-        goal.notes[key] = e.target.value;
-        save();
-      });
+      el.querySelectorAll("[data-custom-check]").forEach(cb => cb.addEventListener("change", () => {
+        if (!goal.todayChecks[key]) goal.todayChecks[key] = {};
+        goal.todayChecks[key][cb.dataset.customCheck] = cb.checked;
+        if (customDone(goal, key)) goal.checkedDays[key] = true;
+        else delete goal.checkedDays[key];
+        save(); render();
+      }));
+      bindConfidence(el);
     } else if (state.tab === "calendar") {
-      const cells = [];
-      for (let i = 27; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        cells.push(todayKey(d));
-      }
       el.innerHTML = `
-        <div class="card">
-          <h2>📅 Últimos 28 dias</h2>
-          <p class="muted">Dias em destaque são os que você cumpriu todos os itens.</p>
-          <div class="calendar-grid" style="grid-template-columns:repeat(7,1fr);">
-            ${cells.map(k => `<div class="cal-cell ${goal.checkedDays[k] ? "done" : ""} ${k === key ? "selected" : ""}">${k.slice(8)}/${k.slice(5, 7)}</div>`).join("")}
-          </div>
-        </div>
+        <div class="section-title">Dias cumpridos</div>
+        ${monthCalendarHTML(k => !!goal.checkedDays[k], { isPartial: k => Object.values(goal.todayChecks[k] || {}).some(Boolean) })}
       `;
+      bindMonthNav();
     } else if (state.tab === "progress") {
-      const done = Object.keys(goal.checkedDays).length;
-      const pct = Math.min(100, Math.round((done / goal.targetDays) * 100));
       el.innerHTML = `
+        <div class="section-title">Seu nível</div>
         <div class="card">
-          <h2>📈 ${esc(goal.name)}</h2>
-          <p class="muted">${done} de ${goal.targetDays} dias concluídos (${pct}%)</p>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          <h3 style="margin-top:14px;">Seu nível atual</h3>
-          <div class="pill-row">
+          <div class="pills" style="margin-top:0;">
             ${levels.map((l, i) => `<button class="pill ${lvlIdx === i + 1 ? "active" : ""}" data-custom-lvl="${i + 1}">Nível ${i + 1}</button>`).join("")}
           </div>
-          <div class="btn-row" style="justify-content:flex-start;margin-top:14px;">
-            <button class="btn secondary" id="editGoalBtn">Editar meta</button>
-            <button class="btn danger" id="deleteGoalBtn">Excluir meta</button>
-          </div>
+          ${lvl.desc ? `<p class="muted small mt">${esc(lvl.name)}: ${esc(lvl.desc)}</p>` : ""}
+        </div>
+        ${confidenceTrendHTML(goal.id)}
+        <div class="btn-row fill mt" style="margin-top:22px;">
+          <button class="btn tinted" id="editGoalBtn">Editar meta</button>
+          <button class="btn danger" id="deleteGoalBtn">Excluir meta</button>
         </div>
       `;
       el.querySelectorAll("[data-custom-lvl]").forEach(b => b.addEventListener("click", () => { goal.level = Number(b.dataset.customLvl); save(); render(); }));
@@ -865,22 +1584,18 @@
       });
     } else {
       el.innerHTML = `
-        <div class="card">
-          <h2>📖 Escada de micro-passos</h2>
-          <p class="muted">Suba de nível só quando o atual estiver fácil e sua confiança estiver alta por vários dias seguidos.</p>
+        <div class="section-title">Escada de micro-passos</div>
+        <div class="group flat">
           ${levels.map((l, i) => `
-            <div class="guide-item">
-              <strong>Nível ${i + 1} — ${esc(l.name)}${lvlIdx === i + 1 ? " (atual)" : ""}</strong>
-              ${l.desc ? `<p class="muted">${esc(l.desc)}</p>` : ""}
-            </div>
-          `).join("")}
+            <div class="row-item"><span class="grow"><strong>Nível ${i + 1} — ${esc(l.name)}</strong>${lvlIdx === i + 1 ? ` <span class="badge">atual</span>` : ""}${l.desc ? `<span class="sub">${esc(l.desc)}</span>` : ""}</span></div>`).join("")}
         </div>
-        <div class="card">
-          <h2>🧭 Como aplicar Bandura</h2>
-          <div class="guide-item"><strong>Metas proximais</strong><p class="muted">Foque no passo de hoje, não no resultado final. Cada dia cumprido é uma experiência de domínio.</p></div>
-          <div class="guide-item"><strong>Automonitoramento</strong><p class="muted">Marque os itens e a confiança todos os dias. Ver o histórico reforça a sensação de progresso.</p></div>
-          <div class="guide-item"><strong>Modelagem</strong><p class="muted">Observe alguém parecido com você fazendo isso. Isso aumenta a crença de que você também consegue.</p></div>
-          <div class="guide-item"><strong>Ajuste do desafio</strong><p class="muted">Confiança baixa pede um passo menor. Confiança alta e estável pede o próximo nível.</p></div>
+        <p class="section-foot">Suba de nível só quando o atual estiver fácil e a confiança alta por vários dias.</p>
+        <div class="section-title">Como aplicar Bandura</div>
+        <div class="group flat">
+          <div class="row-item"><span class="grow"><strong>Metas próximas</strong><span class="sub">Foque no passo de hoje, não no resultado final.</span></span></div>
+          <div class="row-item"><span class="grow"><strong>Automonitoramento</strong><span class="sub">Marque os itens e a confiança todos os dias.</span></span></div>
+          <div class="row-item"><span class="grow"><strong>Modelagem</strong><span class="sub">Observe alguém parecido com você fazendo isso.</span></span></div>
+          <div class="row-item"><span class="grow"><strong>Ajuste do desafio</strong><span class="sub">Confiança baixa pede um passo menor; alta e estável, o próximo nível.</span></span></div>
         </div>
       `;
     }
@@ -892,69 +1607,46 @@
       return { name: m[0].trim(), desc: m.slice(1).join(" — ").trim() };
     });
   }
-
   function openEditor(id) {
     editingId = id;
     state.view = "edit";
     render();
     window.scrollTo(0, 0);
   }
-
   function renderEditor(el) {
     const g = editingId ? findCustom(editingId) : null;
     const levelsText = g ? g.levels.map(l => l.desc ? `${l.name} — ${l.desc}` : l.name).join("\n") : "";
     el.innerHTML = `
-      <div class="card">
-        <h2>${g ? "✏️ Editar meta" : "➕ Nova meta"}</h2>
-        <p class="muted">Defina passos pequenos e diários. Quanto mais concreto o item, mais fácil é cumprir e acompanhar.</p>
-        <div class="row">
-          <div style="flex:0 0 70px;">
-            <label class="field-label" for="gEmoji">Ícone</label>
-            <input type="text" id="gEmoji" maxlength="4" value="${esc(g ? g.emoji : "🎯")}" />
-          </div>
-          <div>
-            <label class="field-label" for="gName">Nome da meta</label>
-            <input type="text" id="gName" placeholder="Ex: Meditação" value="${esc(g ? g.name : "")}" />
-          </div>
-        </div>
-        <label class="field-label" for="gWhy">Por que isso importa para você? (opcional)</label>
-        <input type="text" id="gWhy" placeholder="Aparece como lembrete na aba Hoje" value="${esc(g ? g.why || "" : "")}" />
-        <div class="row">
-          <div>
-            <label class="field-label" for="gDays">Duração (dias)</label>
-            <input type="number" id="gDays" min="1" max="365" value="${g ? g.targetDays : 30}" />
-          </div>
-          <div>
-            <label class="field-label" for="gColor">Cor</label>
-            <input type="color" id="gColor" value="${esc(g ? g.color : "#7c3aed")}" />
-          </div>
-        </div>
-        <label class="field-label" for="gItems">Itens do dia (um por linha)</label>
-        <textarea id="gItems" rows="4" placeholder="Ex:&#10;Meditar 5 minutos&#10;Anotar como me senti">${esc(g ? g.items.join("\n") : "")}</textarea>
-        <div class="field-hint">O dia conta como cumprido quando todos os itens estão marcados.</div>
-        <label class="field-label" for="gLevels">Níveis (um por linha, "Nome — descrição")</label>
-        <textarea id="gLevels" rows="4" placeholder="Ex:&#10;Começo — 2 minutos por dia&#10;Ritmo — 5 minutos por dia&#10;Domínio — 10 minutos sem lembrete">${esc(levelsText)}</textarea>
-        <div class="field-hint">Comece fácil: o primeiro nível deve ser algo que você tem certeza de que consegue.</div>
-        <div class="btn-row" style="justify-content:flex-start;margin-top:14px;">
-          <button class="btn" id="saveGoalBtn">Salvar meta</button>
-          <button class="btn secondary" id="cancelGoalBtn">Cancelar</button>
-        </div>
-        <p class="muted" id="editorError" style="color:#b91c1c;"></p>
+      <p class="section-foot" style="margin:8px 4px 16px;">Defina passos pequenos e diários. Quanto mais concreto o item, mais fácil é cumprir e acompanhar.</p>
+      <div class="row2">
+        <label class="field" style="flex:0 0 76px;"><span>Ícone</span><input type="text" id="gEmoji" maxlength="4" value="${esc(g ? g.emoji : "🎯")}" /></label>
+        <label class="field"><span>Nome</span><input type="text" id="gName" placeholder="Ex: Meditação" value="${esc(g ? g.name : "")}" /></label>
+      </div>
+      <label class="field" style="margin-top:12px;"><span>Por que isso importa? (opcional)</span><input type="text" id="gWhy" placeholder="Aparece no topo da aba Hoje" value="${esc(g ? g.why || "" : "")}" /></label>
+      <div class="row2" style="margin-top:12px;">
+        <label class="field"><span>Duração (dias)</span><input type="number" id="gDays" min="1" max="365" value="${g ? g.targetDays : 30}" /></label>
+        <label class="field"><span>Cor</span><input type="color" id="gColor" value="${esc(g ? g.color : "#af52de")}" /></label>
+      </div>
+      <label class="field" style="margin-top:12px;"><span>Itens do dia (um por linha)</span><textarea id="gItems" rows="4" placeholder="Ex:&#10;Meditar 5 minutos&#10;Anotar como me senti">${esc(g ? g.items.join("\n") : "")}</textarea></label>
+      <p class="hint">O dia conta quando todos os itens estão marcados.</p>
+      <label class="field" style="margin-top:12px;"><span>Níveis (um por linha, "Nome — descrição")</span><textarea id="gLevels" rows="4" placeholder="Ex:&#10;Começo — 2 minutos por dia&#10;Ritmo — 5 minutos por dia&#10;Domínio — 10 minutos sem lembrete">${esc(levelsText)}</textarea></label>
+      <p class="hint">Comece fácil: o primeiro nível deve ser algo que você tem certeza de que consegue.</p>
+      <p class="hint" id="editorError" style="color:var(--red);"></p>
+      <div class="btn-row fill mt">
+        <button class="btn gray" id="cancelGoalBtn">Cancelar</button>
+        <button class="btn" id="saveGoalBtn">Salvar</button>
       </div>
     `;
     document.getElementById("cancelGoalBtn").addEventListener("click", () => { state.view = null; editingId = null; render(); });
     document.getElementById("saveGoalBtn").addEventListener("click", () => {
       const name = document.getElementById("gName").value.trim();
-      if (!name) {
-        document.getElementById("editorError").textContent = "Dê um nome para a meta.";
-        return;
-      }
+      if (!name) { document.getElementById("editorError").textContent = "Dê um nome para a meta."; return; }
       const data = {
         name,
         emoji: document.getElementById("gEmoji").value.trim() || "🎯",
         why: document.getElementById("gWhy").value.trim(),
         targetDays: Math.min(365, Math.max(1, Number(document.getElementById("gDays").value) || 30)),
-        color: document.getElementById("gColor").value || "#7c3aed",
+        color: document.getElementById("gColor").value || "#af52de",
         items: document.getElementById("gItems").value.split("\n").map(s => s.trim()).filter(Boolean),
         levels: parseLevels(document.getElementById("gLevels").value)
       };
@@ -963,7 +1655,7 @@
         g.level = Math.min(g.level || 1, Math.max(1, g.levels.length));
       } else {
         const id = "c_" + Date.now().toString(36);
-        state.custom.push(Object.assign({ id, level: 1, checkedDays: {}, todayChecks: {}, notes: {}, createdAt: todayKey() }, data));
+        state.custom.push(Object.assign({ id, level: 1, checkedDays: {}, todayChecks: {}, createdAt: todayKey() }, data));
         state.goal = id;
         state.tab = "today";
       }
@@ -973,35 +1665,33 @@
     });
   }
 
-  // ---------- Backup local (arquivo) ----------
+  // ---------- Backup local ----------
   function renderSettings(el) {
     const last = state.lastBackup;
     const daysSince = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
     el.innerHTML = `
+      <div class="section-title">Backup</div>
       <div class="card">
-        <h2>💾 Backup</h2>
-        <p class="muted">Seus dados ficam só neste aparelho, sem nuvem. Exporte um arquivo de backup de vez em quando e guarde onde preferir. Para levar suas metas a outro aparelho, importe o arquivo lá.</p>
-        <p class="muted">${last ? `Último backup: ${formatDateBR(todayKey(new Date(last)))}${daysSince > 7 ? ` (há ${daysSince} dias)` : ""}.` : "Você ainda não fez nenhum backup."}</p>
-        <div class="btn-row" style="justify-content:flex-start;">
-          <button class="btn" id="exportBtn">Exportar backup</button>
-          <button class="btn secondary" id="importBtn">Importar backup</button>
+        <p class="muted small">Seus dados ficam só neste aparelho, sem nuvem. Exporte um arquivo de vez em quando e guarde onde preferir. Para levar as metas a outro aparelho, importe o arquivo lá.</p>
+        <p class="muted small mt">${last ? `Último backup: ${fmtBR(todayKey(new Date(last)))}${daysSince > 7 ? ` (há ${daysSince} dias)` : ""}.` : "Você ainda não fez nenhum backup."}</p>
+        <div class="btn-row fill mt">
+          <button class="btn tinted" id="importBtn">Importar</button>
+          <button class="btn" id="exportBtn">Exportar</button>
         </div>
         <input type="file" id="importFile" accept="application/json,.json" style="display:none;" />
-        <p class="muted" id="backupMsg"></p>
+        <p class="muted small mt" id="backupMsg"></p>
       </div>
+      <div class="section-title">Instalar no celular</div>
       <div class="card">
-        <h2>📲 Instalar no celular</h2>
-        <p class="muted">No iPhone, abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android, use o menu do Chrome e "Instalar app". Depois de instalado, o app funciona sem internet.</p>
+        <p class="muted small">No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". No Android, use o menu do Chrome e "Instalar app". Instalado, funciona sem internet.</p>
       </div>
-      <div class="btn-row" style="justify-content:flex-start;">
-        <button class="btn secondary" id="closeSettingsBtn">Voltar</button>
-      </div>
+      <button class="btn gray block" style="margin-top:22px;" id="closeSettingsBtn">Voltar</button>
     `;
     document.getElementById("closeSettingsBtn").addEventListener("click", () => { state.view = null; render(); });
     document.getElementById("exportBtn").addEventListener("click", () => {
       state.lastBackup = new Date().toISOString();
       save();
-      const payload = { app: "minhas-metas", version: 1, exportedAt: state.lastBackup, data: state };
+      const payload = { app: "minhas-metas", version: 2, exportedAt: state.lastBackup, data: state };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1024,14 +1714,12 @@
         try {
           const parsed = JSON.parse(reader.result);
           data = parsed && parsed.app === "minhas-metas" ? parsed.data : parsed;
-        } catch (err) {
-          data = null;
-        }
+        } catch (err) { data = null; }
         if (!data || typeof data !== "object" || !(data.diet || data.exercise || data.reading || data.custom)) {
           msg.textContent = "Esse arquivo não parece ser um backup deste app.";
           return;
         }
-        if (!confirm("Importar este backup vai substituir todos os dados atuais deste aparelho. Continuar?")) return;
+        if (!confirm("Importar este backup vai substituir todos os dados deste aparelho. Continuar?")) return;
         state = data;
         normalizeState();
         state.view = "settings";
@@ -1043,399 +1731,15 @@
     });
   }
 
-  function renderDiet(el) {
-    const d = state.diet.selectedDay || 1;
-    const plan = MEAL_PLAN[d - 1];
-    const checks = state.diet.mealChecks[d] || {};
-    const water = state.diet.waterMl[d] || 0;
-    const waterPct = Math.min(100, Math.round((water / 2500) * 100));
-
-    if (state.tab === "today") {
-      el.innerHTML = `
-        <div class="day-nav">
-          <button class="btn secondary" id="prevDayBtn" ${d === 1 ? "disabled" : ""}>← Ant.</button>
-          <strong>Dia ${plan.day} • ${plan.date}/2026${plan.day > 13 ? "/27" : ""}</strong>
-          <button class="btn secondary" id="nextDayBtn" ${d === 15 ? "disabled" : ""}>Próx. →</button>
-        </div>
-
-        <div class="quote-box">"${plan.quote}"</div>
-
-        <div class="card">
-          <h2>🍽️ Refeições do Dia</h2>
-          <label class="check-item ${checks.breakfast ? "done" : ""}">
-            <input type="checkbox" data-diet-check="breakfast" ${checks.breakfast ? "checked" : ""} />
-            <span><strong>Café da manhã:</strong> Crepioca com ovo/aveia e frango, cuscuz com patê de sardinha e abacate, ou ovos mexidos com fruta.</span>
-          </label>
-          <label class="check-item ${checks.lunch ? "done" : ""}">
-            <input type="checkbox" data-diet-check="lunch" ${checks.lunch ? "checked" : ""} />
-            <span><strong>Almoço:</strong> ${plan.lunch}</span>
-          </label>
-          <label class="check-item ${checks.snack ? "done" : ""}">
-            <input type="checkbox" data-diet-check="snack" ${checks.snack ? "checked" : ""} />
-            <span><strong>Lanche:</strong> Fruta com aveia/chia, castanhas ou 2–3 tâmaras / cacau 100%.</span>
-          </label>
-          <label class="check-item ${checks.dinner ? "done" : ""}">
-            <input type="checkbox" data-diet-check="dinner" ${checks.dinner ? "checked" : ""} />
-            <span><strong>Jantar:</strong> ${plan.dinner}</span>
-          </label>
-          <label class="check-item ${checks.noSugar ? "done" : ""}">
-            <input type="checkbox" data-diet-check="noSugar" ${checks.noSugar ? "checked" : ""} />
-            <span><strong>Zero açúcar industrializado</strong> cumprido hoje!</span>
-          </label>
-        </div>
-
-        <div class="card">
-          <h2>💧 Hidratação (Meta: 2.500 ml)</h2>
-          <div class="water-row">
-            <button class="btn secondary" id="waterMinus">− 250 ml</button>
-            <span class="water-val">${water} ml</span>
-            <button class="btn" id="waterPlus">+ 250 ml</button>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${waterPct}%"></div></div>
-        </div>
-
-        <div class="card">
-          <h2>📝 Notas do Dia</h2>
-          <textarea id="dietNote" rows="2" placeholder="Como você se sentiu hoje? (ex: energia, fome, azia)">${state.diet.notes[d] || ""}</textarea>
-        </div>
-      `;
-      document.getElementById("prevDayBtn")?.addEventListener("click", () => { state.diet.selectedDay = Math.max(1, d - 1); save(); render(); });
-      document.getElementById("nextDayBtn")?.addEventListener("click", () => { state.diet.selectedDay = Math.min(15, d + 1); save(); render(); });
-      document.getElementById("waterMinus").addEventListener("click", () => { state.diet.waterMl[d] = Math.max(0, water - 250); save(); render(); });
-      document.getElementById("waterPlus").addEventListener("click", () => { state.diet.waterMl[d] = water + 250; save(); render(); });
-      document.getElementById("dietNote").addEventListener("input", e => { state.diet.notes[d] = e.target.value; save(); });
-      document.querySelectorAll("[data-diet-check]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          if (!state.diet.mealChecks[d]) state.diet.mealChecks[d] = {};
-          state.diet.mealChecks[d][cb.dataset.dietCheck] = cb.checked;
-          if (state.diet.mealChecks[d].noSugar || (state.diet.mealChecks[d].lunch && state.diet.mealChecks[d].dinner)) {
-            state.diet.checkedDays[d] = true;
-          } else {
-            delete state.diet.checkedDays[d];
-          }
-          save(); render();
-        });
-      });
-    } else if (state.tab === "calendar") {
-      el.innerHTML = `
-        <div class="card">
-          <h2>📅 Calendário de 15 Dias</h2>
-          <p class="muted">Toque em um dia para abrir o cardápio completo.</p>
-          <div class="calendar-grid">
-            ${MEAL_PLAN.map(m => `
-              <div class="cal-cell ${state.diet.checkedDays[m.day] ? "done" : ""} ${d === m.day ? "selected" : ""}" data-pick-day="${m.day}">
-                Dia ${m.day}<br><span style="font-weight:400;font-size:11px;">${m.date}</span>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
-      document.querySelectorAll("[data-pick-day]").forEach(cell => {
-        cell.addEventListener("click", () => {
-          state.diet.selectedDay = Number(cell.dataset.pickDay);
-          state.tab = "today";
-          save(); render();
-        });
-      });
-    } else if (state.tab === "progress") {
-      const done = Object.keys(state.diet.checkedDays).length;
-      const pct = Math.round((done / 15) * 100);
-      el.innerHTML = `
-        <div class="card">
-          <h2>📈 Progresso — Zero Açúcar</h2>
-          <p class="muted">${done} de 15 dias concluídos (${pct}%)</p>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          <div style="margin-top:16px;">
-            <button class="btn danger" id="resetDietBtn">Zerar progresso de Alimentação</button>
-          </div>
-        </div>
-      `;
-      document.getElementById("resetDietBtn").addEventListener("click", () => {
-        if (confirm("Tem certeza que deseja zerar os dados de Alimentação?")) {
-          state.diet = { selectedDay: 1, checkedDays: {}, mealChecks: {}, waterMl: {}, notes: {} };
-          save(); render();
-        }
-      });
-    } else {
-      el.innerHTML = `
-        <div class="card">
-          <h2>📖 Guia Prático de Alimentação</h2>
-          <input type="text" id="guideSearch" placeholder="Buscar no guia (ex: lentilha, jejum, sardinha)..." />
-        </div>
-        <div id="guideList">
-          ${DIET_GUIDES.map(g => `
-            <details class="accordion" data-guide-title="${g.title.toLowerCase()} ${g.body.toLowerCase()}">
-              <summary>${g.title}</summary>
-              <div class="acc-body">${g.body}</div>
-            </details>
-          `).join("")}
-        </div>
-      `;
-      document.getElementById("guideSearch").addEventListener("input", e => {
-        const q = e.target.value.toLowerCase();
-        document.querySelectorAll("#guideList details").forEach(det => {
-          det.style.display = det.dataset.guideTitle.includes(q) ? "block" : "none";
-        });
-      });
-    }
-  }
-
-  function renderExercise(el, key) {
-    const lvl = EXERCISE_LEVELS[state.exercise.level];
-    const checks = state.exercise.todayChecks[key] || {};
-
-    if (state.tab === "today") {
-      el.innerHTML = `
-        <div class="quote-box">"Respeite o peso do próprio corpo e suba um degrau apenas quando o atual estiver confortável."</div>
-        <div class="card">
-          <h2>💪 Treino de Hoje (${lvl.name})</h2>
-          <p class="muted">${lvl.desc}</p>
-          <label class="check-item ${checks.bar ? "done" : ""}">
-            <input type="checkbox" data-ex-check="bar" ${checks.bar ? "checked" : ""} />
-            <span><strong>Barra fixa:</strong> Pegada firme e escápulas encaixadas para baixo.</span>
-          </label>
-          <label class="check-item ${checks.pushup ? "done" : ""}">
-            <input type="checkbox" data-ex-check="pushup" ${checks.pushup ? "checked" : ""} />
-            <span><strong>Flexão:</strong> Cotovelos próximos ao corpo para proteger os ombros.</span>
-          </label>
-          <label class="check-item ${checks.run ? "done" : ""}">
-            <input type="checkbox" data-ex-check="run" ${checks.run ? "checked" : ""} />
-            <span><strong>Caminhada / Corrida:</strong> Cumpri a meta do meu nível.</span>
-          </label>
-          <label class="check-item ${checks.minPlan ? "done" : ""}">
-            <input type="checkbox" data-ex-check="minPlan" ${checks.minPlan ? "checked" : ""} />
-            <span><strong>Plano Mínimo (dias corridos):</strong> Fiz 1 série de cada ou 15 min de caminhada.</span>
-          </label>
-        </div>
-      `;
-      document.querySelectorAll("[data-ex-check]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          if (!state.exercise.todayChecks[key]) state.exercise.todayChecks[key] = {};
-          state.exercise.todayChecks[key][cb.dataset.exCheck] = cb.checked;
-          const any = Object.values(state.exercise.todayChecks[key]).some(Boolean);
-          if (any) state.exercise.checkedDays[key] = true;
-          else delete state.exercise.checkedDays[key];
-          save(); render();
-        });
-      });
-    } else if (state.tab === "calendar") {
-      const doneKeys = Object.keys(state.exercise.checkedDays).sort().reverse();
-      el.innerHTML = `
-        <div class="card">
-          <h2>📅 Dias Concluídos</h2>
-          ${doneKeys.length ? `<div class="pill-row">${doneKeys.map(k => `<span class="pill active">${k}</span>`).join("")}</div>` : `<p class="muted">Nenhum treino marcado ainda. Comece hoje!</p>`}
-        </div>
-      `;
-    } else if (state.tab === "progress") {
-      const done = Object.keys(state.exercise.checkedDays).length;
-      const pct = Math.min(100, Math.round((done / state.exercise.targetDays) * 100));
-      el.innerHTML = `
-        <div class="card">
-          <h2>📈 Meta de Exercícios</h2>
-          <p class="muted">${done} de ${state.exercise.targetDays} dias concluídos (${pct}%)</p>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          <h3 style="margin-top:14px;">Duração da Meta</h3>
-          <div class="pill-row">
-            ${[15, 30, 60, 90].map(d => `<button class="pill ${state.exercise.targetDays === d ? "active" : ""}" data-ex-days="${d}">${d} dias</button>`).join("")}
-          </div>
-          <h3 style="margin-top:14px;">Seu Nível Atual</h3>
-          <div class="pill-row">
-            ${[1, 2, 3, 4].map(l => `<button class="pill ${state.exercise.level === l ? "active" : ""}" data-ex-lvl="${l}">Nível ${l}</button>`).join("")}
-          </div>
-        </div>
-      `;
-      document.querySelectorAll("[data-ex-days]").forEach(b => b.addEventListener("click", () => { state.exercise.targetDays = Number(b.dataset.exDays); save(); render(); }));
-      document.querySelectorAll("[data-ex-lvl]").forEach(b => b.addEventListener("click", () => { state.exercise.level = Number(b.dataset.exLvl); save(); render(); }));
-    } else {
-      el.innerHTML = `
-        <div class="card">
-          <h2>🎥 Vídeos de Modelagem & Dicas</h2>
-          <p class="muted">Salve seus links do YouTube para referência rápida de postura e técnica.</p>
-          <div id="videoList">
-            ${state.exercise.videos.map((v, idx) => `
-              <div class="video-item">
-                <a href="${v.url}" target="_blank" rel="noopener">▶ ${v.title}</a>
-                <button class="btn danger" style="padding:5px 9px;font-size:11px;" data-del-vid="${idx}">Remover</button>
-              </div>
-            `).join("")}
-          </div>
-          <h3 style="margin-top:14px;">Adicionar novo vídeo</h3>
-          <input type="text" id="newVidTitle" placeholder="Título (ex: Dica de barra fixa)" />
-          <input type="url" id="newVidUrl" placeholder="Cole o link do YouTube" />
-          <button class="btn" id="addVidBtn" style="margin-top:8px;">Adicionar Vídeo</button>
-        </div>
-      `;
-      document.querySelectorAll("[data-del-vid]").forEach(b => {
-        b.addEventListener("click", () => {
-          state.exercise.videos.splice(Number(b.dataset.delVid), 1);
-          save(); render();
-        });
-      });
-      document.getElementById("addVidBtn").addEventListener("click", () => {
-        const title = document.getElementById("newVidTitle").value.trim() || "Vídeo de treino";
-        const url = document.getElementById("newVidUrl").value.trim();
-        if (!url) return;
-        state.exercise.videos.push({ title, url });
-        save(); render();
-      });
-    }
-  }
-
-  function renderReading(el, key) {
-    const lvl = READING_LEVELS[state.reading.level];
-    const checks = state.reading.todayChecks[key] || {};
-
-    if (state.tab === "today") {
-      el.innerHTML = `
-        <div class="quote-box">"Eu consigo começar e terminar o que prometi." — O objetivo hoje não é terminar o livro, é registrar mais uma vitória diária.</div>
-        <div class="card">
-          <h2>📚 Livro Atual</h2>
-          <label class="muted">Título do livro</label>
-          <input type="text" id="bookTitleInput" placeholder="Ex: A Virtude da Ordem" value="${state.reading.bookTitle || ""}" />
-          <label class="muted" style="display:block;margin-top:8px;">Página atual</label>
-          <input type="number" id="currentPageInput" placeholder="Ex: 42" value="${state.reading.currentPage || ""}" />
-        </div>
-        <div class="card">
-          <h2>⏱️ Cronômetro (${lvl.name})</h2>
-          <p class="muted">${lvl.desc}</p>
-          <div class="pill-row">
-            ${[5, 10, 15, 20, 30].map(m => `<button class="pill ${timerSeconds === m*60 ? "active" : ""}" data-set-min="${m}">${m} min</button>`).join("")}
-          </div>
-          <div class="timer-display" id="timerDisplay">${formatTime(timerSeconds)}</div>
-          <div class="btn-row">
-            <button class="btn" id="toggleTimerBtn">${timerRunning ? "Pausar" : "Iniciar"}</button>
-            <button class="btn secondary" id="resetTimerBtn">Zerar</button>
-          </div>
-        </div>
-        <div class="card">
-          <h2>✅ Ritual de Hoje</h2>
-          <label class="check-item ${checks.silence ? "done" : ""}">
-            <input type="checkbox" data-read-check="silence" ${checks.silence ? "checked" : ""} />
-            <span><strong>Silêncio absoluto:</strong> Celular em outro cômodo ou Não Perturbe, sem música.</span>
-          </label>
-          <label class="check-item ${checks.zeroFriction ? "done" : ""}">
-            <input type="checkbox" data-read-check="zeroFriction" ${checks.zeroFriction ? "checked" : ""} />
-            <span><strong>Atrito zero:</strong> Livro aberto / marcador no local exato antes de sentar.</span>
-          </label>
-          <label class="check-item ${checks.readDone ? "done" : ""}">
-            <input type="checkbox" data-read-check="readDone" ${checks.readDone ? "checked" : ""} />
-            <span><strong>Leitura concluída:</strong> Cumpri meu nível (${lvl.minutes} min) ou o mínimo viável de 5 min.</span>
-          </label>
-          <label class="check-item ${checks.calendarMark ? "done" : ""}">
-            <input type="checkbox" data-read-check="calendarMark" ${checks.calendarMark ? "checked" : ""} />
-            <span><strong>Registro visual:</strong> Dia marcado no meu calendário de hábitos.</span>
-          </label>
-        </div>
-      `;
-      document.getElementById("bookTitleInput").addEventListener("input", e => { state.reading.bookTitle = e.target.value; save(); });
-      document.getElementById("currentPageInput").addEventListener("input", e => { state.reading.currentPage = e.target.value; save(); });
-      document.querySelectorAll("[data-set-min]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          clearInterval(timerInterval); timerRunning = false;
-          timerSeconds = Number(btn.dataset.setMin) * 60;
-          render();
-        });
-      });
-      document.getElementById("toggleTimerBtn").addEventListener("click", () => {
-        if (timerRunning) {
-          clearInterval(timerInterval); timerRunning = false; render();
-        } else {
-          timerRunning = true; render();
-          timerInterval = setInterval(() => {
-            if (timerSeconds > 0) {
-              timerSeconds--;
-              const td = document.getElementById("timerDisplay");
-              if (td) td.textContent = formatTime(timerSeconds);
-            } else {
-              clearInterval(timerInterval); timerRunning = false;
-              alert("Tempo concluído! Pode parar agora e marcar sua vitória de hoje.");
-              render();
-            }
-          }, 1000);
-        }
-      });
-      document.getElementById("resetTimerBtn").addEventListener("click", () => {
-        clearInterval(timerInterval); timerRunning = false;
-        timerSeconds = READING_LEVELS[state.reading.level].minutes * 60;
-        render();
-      });
-      document.querySelectorAll("[data-read-check]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          if (!state.reading.todayChecks[key]) state.reading.todayChecks[key] = {};
-          state.reading.todayChecks[key][cb.dataset.readCheck] = cb.checked;
-          if (cb.dataset.readCheck === "readDone") {
-            if (cb.checked) state.reading.checkedDays[key] = true;
-            else delete state.reading.checkedDays[key];
-          }
-          save(); render();
-        });
-      });
-    } else if (state.tab === "calendar") {
-      const doneKeys = Object.keys(state.reading.checkedDays).sort().reverse();
-      el.innerHTML = `
-        <div class="card">
-          <h2>📅 Dias de Leitura Concluídos</h2>
-          ${doneKeys.length ? `<div class="pill-row">${doneKeys.map(k => `<span class="pill active">${k}</span>`).join("")}</div>` : `<p class="muted">Nenhum dia de leitura marcado ainda.</p>`}
-        </div>
-      `;
-    } else if (state.tab === "progress") {
-      const done = Object.keys(state.reading.checkedDays).length;
-      const pct = Math.min(100, Math.round((done / state.reading.targetDays) * 100));
-      el.innerHTML = `
-        <div class="card">
-          <h2>📈 Meta de Leitura</h2>
-          <p class="muted">${done} de ${state.reading.targetDays} dias concluídos (${pct}%)</p>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          <h3 style="margin-top:14px;">Duração da Meta</h3>
-          <div class="pill-row">
-            ${[15, 30, 60, 90].map(d => `<button class="pill ${state.reading.targetDays === d ? "active" : ""}" data-read-days="${d}">${d} dias</button>`).join("")}
-          </div>
-          <h3 style="margin-top:14px;">Seu Nível Atual (Bandura)</h3>
-          <div class="pill-row">
-            ${[1, 2, 3, 4].map(l => `<button class="pill ${state.reading.level === l ? "active" : ""}" data-read-level="${l}">Nível ${l}</button>`).join("")}
-          </div>
-        </div>
-      `;
-      document.querySelectorAll("[data-read-days]").forEach(btn => btn.addEventListener("click", () => { state.reading.targetDays = Number(btn.dataset.readDays); save(); render(); }));
-      document.querySelectorAll("[data-read-level]").forEach(btn => btn.addEventListener("click", () => {
-        state.reading.level = Number(btn.dataset.readLevel);
-        timerSeconds = READING_LEVELS[state.reading.level].minutes * 60;
-        save(); render();
-      }));
-    } else {
-      el.innerHTML = `
-        <div class="card">
-          <h2>📖 Domínio Guiado na Leitura (Bandura)</h2>
-          <div class="guide-item">
-            <strong>1. Modelagem (Quebrar o bloqueio inicial)</strong>
-            <p class="muted">Livro sempre visível na mesa, celular longe e horário fixo.</p>
-          </div>
-          <div class="guide-item">
-            <strong>2. Ambiente de Apoio (Silêncio & Atrito Zero)</strong>
-            <p class="muted">Silêncio absoluto (sem música), celular em outro cômodo, livro aberto com marcador.</p>
-          </div>
-          <div class="guide-item">
-            <strong>3. Escada de Micro-passos</strong>
-            <p class="muted">
-              • <strong>Nível 1 (5 min):</strong> Leia 5 min/dia e pare no alarme.<br>
-              • <strong>Nível 2 (10–15 min):</strong> Aumente quando os 5 min estiverem automáticos.<br>
-              • <strong>Nível 3 (20–30 min):</strong> Troque por páginas ou 1 capítulo curto.<br>
-              • <strong>Nível 4 (Independente):</strong> Em dias corridos, volte para 5 min só para não quebrar.
-            </p>
-          </div>
-        </div>
-      `;
-    }
-  }
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.tab = btn.dataset.tab;
-      state.view = null;
-      editingId = null;
-      save(); render();
-    });
-  });
+  // ---------- Inicialização ----------
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+    state.tab = btn.dataset.tab;
+    state.view = null;
+    editingId = null;
+    calMonthOffset = 0;
+    save(); render();
+    window.scrollTo(0, 0);
+  }));
   document.getElementById("settingsBtn").addEventListener("click", () => {
     state.view = state.view === "settings" ? null : "settings";
     render();
@@ -1443,26 +1747,18 @@
 
   render();
 
-  // Recarrega o "dia de hoje" quando o app volta para a frente depois da meia-noite
   let lastRenderedDay = todayKey();
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && todayKey() !== lastRenderedDay) {
-      lastRenderedDay = todayKey();
-      render();
-    }
+    if (document.visibilityState !== "visible") return;
+    if (timerEnd) onTimerTick(); // o iPhone pausa o cronômetro com a tela bloqueada
+    if (todayKey() !== lastRenderedDay) { lastRenderedDay = todayKey(); render(); }
   });
 
-  // Pede ao navegador para não apagar os dados locais por falta de espaço
-  if (navigator.storage && navigator.storage.persist) {
-    navigator.storage.persist().catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
-  // App instalável e offline (só funciona servido por http/https, não abrindo o arquivo direto)
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    });
-  }
 
   // Gera um ícone PNG 180x180 real via Canvas para o iPhone (iOS não aceita SVG no apple-touch-icon)
   (function generateGoalsIcon() {
