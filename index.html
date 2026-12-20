@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#059669" id="metaThemeColor" />
   <link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="" />
   <link rel="icon" type="image/png" id="appFavicon" href="" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
       --bg: #f4f7f5;
@@ -369,19 +370,88 @@
     }
     .guide-item:last-child { border-bottom: none; }
     .guide-item strong { color: var(--accent-dark); }
+
+    /* Metas personalizadas, confiança e backup */
+    .goal-switcher.scroll {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .goal-switcher.scroll::-webkit-scrollbar { display: none; }
+    .goal-switcher.scroll .goal-btn { flex: 1 0 auto; padding: 8px 10px; }
+    .goal-btn.add { color: #fff; font-size: 15px; flex: 0 0 auto !important; }
+    .goal-btn.add.active { color: var(--accent-dark); }
+    .icon-btn {
+      border: none;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      margin: 8px 0;
+    }
+    .conf-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .conf-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .conf-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .tip {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .trend {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 90px;
+      margin-top: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .trend-bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .trend-bar.empty { background: #e5e7eb; }
+    .trend-val { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .trend-labels { display: flex; gap: 4px; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
+    .trend-labels span { flex: 1; text-align: center; }
+    .field-label { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--text); }
+    .field-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    input[type="color"] { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 9px; margin-top: 4px; background: #fff; padding: 3px; }
   </style>
 </head>
 <body data-goal="diet">
 
 <header>
-  <div class="goal-switcher">
-    <button class="goal-btn active" data-set-goal="diet">🥗 Alimentação</button>
-    <button class="goal-btn" data-set-goal="exercise">💪 Exercícios</button>
-    <button class="goal-btn" data-set-goal="reading">📚 Leitura</button>
-  </div>
+  <div class="goal-switcher scroll" id="goalSwitcher"></div>
   <div class="header-title">
     <h1 id="headerTitle">Plano Zero Açúcar (15 Dias)</h1>
-    <span class="badge" id="headerBadge">Dia 1/15</span>
+    <div class="header-right">
+      <span class="badge" id="headerBadge">Dia 1/15</span>
+      <button class="icon-btn" id="settingsBtn" title="Backup e ajustes" aria-label="Backup e ajustes">⚙️</button>
+    </div>
   </div>
 </header>
 
@@ -495,29 +565,73 @@
   };
 
   const STORAGE_KEY = "minhasMetasApp_v2";
-  const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  if (!state.goal) state.goal = "diet";
-  if (!state.tab) state.tab = "today";
+  const BUILTIN_GOALS = [
+    { id: "diet", label: "🥗 Alimentação" },
+    { id: "exercise", label: "💪 Exercícios" },
+    { id: "reading", label: "📚 Leitura" }
+  ];
 
-  if (!state.diet) {
-    state.diet = { selectedDay: 1, checkedDays: {}, mealChecks: {}, waterMl: {}, notes: {} };
+  let state = {};
+  try {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+  } catch (e) {
+    state = {};
   }
-  if (!state.exercise) {
-    state.exercise = { targetDays: 30, level: 1, checkedDays: {}, todayChecks: {}, videos: DEFAULT_VIDEOS };
+
+  // Preenche o que faltar no estado (também usado depois de importar um backup)
+  function normalizeState() {
+    if (!state.goal) state.goal = "diet";
+    if (!state.tab) state.tab = "today";
+    if (!state.diet) {
+      state.diet = { selectedDay: 1, checkedDays: {}, mealChecks: {}, waterMl: {}, notes: {} };
+    }
+    if (!state.exercise) {
+      state.exercise = { targetDays: 30, level: 1, checkedDays: {}, todayChecks: {}, videos: DEFAULT_VIDEOS };
+    }
+    if (!state.reading) {
+      state.reading = { targetDays: 30, level: 1, bookTitle: "", currentPage: "", checkedDays: {}, todayChecks: {} };
+    }
+    if (!Array.isArray(state.custom)) state.custom = [];
+    if (!state.confidence) state.confidence = {};
+    if (!BUILTIN_GOALS.some(g => g.id === state.goal) && !findCustom(state.goal)) state.goal = "diet";
+    state.view = null;
   }
-  if (!state.reading) {
-    state.reading = { targetDays: 30, level: 1, bookTitle: "", currentPage: "", checkedDays: {}, todayChecks: {} };
-  }
+  normalizeState();
 
   let timerInterval = null;
   let timerSeconds = 300;
   let timerRunning = false;
+  let editingId = null;
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
-  function todayKey() {
-    return new Date().toISOString().slice(0, 10);
+  // Data local (antes usava UTC, e depois das 21h no Brasil o check caía no dia seguinte)
+  function todayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  function formatDateBR(key) {
+    const [y, m, d] = key.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function findCustom(id) {
+    return (state.custom || []).find(g => g.id === id);
+  }
+  function mixHex(hex, target, amount) {
+    const h = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    const base = h ? h[1] : "059669";
+    const t = target === "white" ? 255 : 0;
+    const out = [0, 2, 4].map(i => {
+      const v = parseInt(base.slice(i, i + 2), 16);
+      return Math.round(v + (t - v) * amount).toString(16).padStart(2, "0");
+    });
+    return "#" + out.join("");
   }
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -525,14 +639,52 @@
     return `${m}:${s}`;
   }
 
+  function renderSwitcher() {
+    const sw = document.getElementById("goalSwitcher");
+    const goals = BUILTIN_GOALS.concat(state.custom.map(g => ({ id: g.id, label: `${g.emoji || "🎯"} ${g.name}` })));
+    sw.innerHTML = goals.map(g => `<button class="goal-btn ${g.id === state.goal && !state.view ? "active" : ""}" data-set-goal="${esc(g.id)}">${esc(g.label)}</button>`).join("")
+      + `<button class="goal-btn add ${state.view === "edit" && !editingId ? "active" : ""}" id="addGoalBtn" title="Nova meta" aria-label="Nova meta">＋</button>`;
+    sw.querySelectorAll("[data-set-goal]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.goal = btn.dataset.setGoal;
+        state.view = null;
+        save(); render();
+      });
+    });
+    document.getElementById("addGoalBtn").addEventListener("click", () => openEditor(null));
+  }
+
   function setTheme() {
-    document.body.setAttribute("data-goal", state.goal);
-    document.querySelectorAll(".goal-btn").forEach(b => b.classList.toggle("active", b.dataset.setGoal === state.goal));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+    const custom = findCustom(state.goal);
+    const body = document.body;
+    body.setAttribute("data-goal", custom ? "custom" : state.goal);
+    ["--bg", "--accent", "--accent-dark", "--accent-soft", "--header-bg"].forEach(v => body.style.removeProperty(v));
+    if (custom) {
+      const c = custom.color || "#7c3aed";
+      body.style.setProperty("--accent", c);
+      body.style.setProperty("--accent-dark", mixHex(c, "black", 0.25));
+      body.style.setProperty("--accent-soft", mixHex(c, "white", 0.9));
+      body.style.setProperty("--bg", mixHex(c, "white", 0.95));
+      body.style.setProperty("--header-bg", `linear-gradient(135deg, ${mixHex(c, "black", 0.3)} 0%, ${c} 100%)`);
+    }
+    renderSwitcher();
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", !state.view && b.dataset.tab === state.tab));
 
     const meta = document.getElementById("metaThemeColor");
     const title = document.getElementById("headerTitle");
     const badge = document.getElementById("headerBadge");
+    badge.style.display = state.view ? "none" : "";
+
+    if (state.view === "settings") {
+      title.textContent = "Backup e ajustes";
+    } else if (state.view === "edit") {
+      title.textContent = editingId ? "Editar meta" : "Nova meta";
+    } else if (custom) {
+      meta.content = custom.color || "#7c3aed";
+      title.textContent = custom.name;
+      badge.textContent = `${Object.keys(custom.checkedDays).length}/${custom.targetDays} dias`;
+    }
+    if (state.view || custom) return;
 
     if (state.goal === "diet") {
       meta.content = "#059669";
@@ -554,9 +706,341 @@
     const el = document.getElementById("appContent");
     const key = todayKey();
 
-    if (state.goal === "diet") renderDiet(el);
+    if (state.view === "settings") return renderSettings(el);
+    if (state.view === "edit") return renderEditor(el);
+
+    const custom = findCustom(state.goal);
+    if (custom) renderCustom(el, custom, key);
+    else if (state.goal === "diet") renderDiet(el);
     else if (state.goal === "exercise") renderExercise(el, key);
     else renderReading(el, key);
+
+    // Autoeficácia (Bandura): nota de confiança diária em todas as metas
+    if (state.tab === "today") appendConfidenceCard(el, state.goal, key);
+    if (state.tab === "progress") appendConfidenceTrend(el, state.goal);
+  }
+
+  // ---------- Autoeficácia: nota de confiança 0–10 ----------
+  function appendConfidenceCard(el, goalId, key) {
+    const val = (state.confidence[goalId] || {})[key];
+    const has = typeof val === "number";
+    el.insertAdjacentHTML("beforeend", `
+      <div class="card" id="confidenceCard">
+        <h2>🧠 Confiança de hoje</h2>
+        <p class="muted">De 0 a 10, quão confiante você está de que consegue cumprir o passo de hoje?</p>
+        <div class="conf-grid">
+          ${Array.from({ length: 11 }, (_, i) => `<button class="conf-btn ${has && val === i ? "active" : ""}" data-conf="${i}">${i}</button>`).join("")}
+        </div>
+        <div class="conf-scale"><span>Nada confiante</span><span>Totalmente</span></div>
+        ${has && val < 7 ? `<div class="tip">Confiança abaixo de 7 é sinal de que o passo está grande demais. Use o plano mínimo hoje ou volte um nível: pequenas vitórias seguidas é que constroem a autoeficácia.</div>` : ""}
+        ${has && val >= 9 ? `<div class="tip">Confiança alta e estável por vários dias é o momento de subir um degrau.</div>` : ""}
+      </div>
+    `);
+    el.querySelectorAll("[data-conf]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state.confidence[goalId]) state.confidence[goalId] = {};
+        const n = Number(btn.dataset.conf);
+        if (state.confidence[goalId][key] === n) delete state.confidence[goalId][key];
+        else state.confidence[goalId][key] = n;
+        save(); render();
+      });
+    });
+  }
+
+  function appendConfidenceTrend(el, goalId) {
+    const data = state.confidence[goalId] || {};
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push(todayKey(d));
+    }
+    const vals = days.map(k => data[k]);
+    const filled = vals.filter(v => typeof v === "number");
+    const avg = filled.length ? (filled.reduce((a, b) => a + b, 0) / filled.length).toFixed(1) : null;
+    el.insertAdjacentHTML("beforeend", `
+      <div class="card">
+        <h2>🧠 Confiança — últimos 14 dias</h2>
+        <p class="muted">${avg !== null ? `Média: <strong>${avg}</strong> em ${filled.length} registro(s).` : "Nenhum registro ainda. Marque sua confiança na aba Hoje."}</p>
+        <div class="trend">
+          ${vals.map(v => typeof v === "number"
+            ? `<div class="trend-col"><span class="trend-val">${v}</span><div class="trend-bar" style="height:${Math.max(4, v * 10)}%"></div></div>`
+            : `<div class="trend-col"><div class="trend-bar empty"></div></div>`).join("")}
+        </div>
+        <div class="trend-labels">${days.map(k => `<span>${k.slice(8)}</span>`).join("")}</div>
+      </div>
+    `);
+  }
+
+  // ---------- Metas personalizadas ----------
+  function customDone(goal, key) {
+    const checks = goal.todayChecks[key] || {};
+    const n = goal.items.length || 1;
+    for (let i = 0; i < n; i++) if (!checks[i]) return false;
+    return true;
+  }
+
+  function renderCustom(el, goal, key) {
+    const levels = goal.levels.length ? goal.levels : [{ name: "Nível 1", desc: "" }];
+    const lvlIdx = Math.min(Math.max(1, goal.level || 1), levels.length);
+    const lvl = levels[lvlIdx - 1];
+    const items = goal.items.length ? goal.items : ["Cumpri o passo de hoje"];
+    const checks = goal.todayChecks[key] || {};
+
+    if (state.tab === "today") {
+      el.innerHTML = `
+        ${goal.why ? `<div class="quote-box">"${esc(goal.why)}"</div>` : ""}
+        <div class="card">
+          <h2>🎯 Passo de hoje (Nível ${lvlIdx} — ${esc(lvl.name)})</h2>
+          ${lvl.desc ? `<p class="muted">${esc(lvl.desc)}</p>` : ""}
+          ${items.map((it, i) => `
+            <label class="check-item ${checks[i] ? "done" : ""}">
+              <input type="checkbox" data-custom-check="${i}" ${checks[i] ? "checked" : ""} />
+              <span>${esc(it)}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="card">
+          <h2>📝 Notas do dia</h2>
+          <textarea id="customNote" rows="2" placeholder="O que ajudou ou atrapalhou hoje?">${esc((goal.notes || {})[key] || "")}</textarea>
+        </div>
+      `;
+      el.querySelectorAll("[data-custom-check]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (!goal.todayChecks[key]) goal.todayChecks[key] = {};
+          goal.todayChecks[key][cb.dataset.customCheck] = cb.checked;
+          if (customDone(goal, key)) goal.checkedDays[key] = true;
+          else delete goal.checkedDays[key];
+          save(); render();
+        });
+      });
+      document.getElementById("customNote").addEventListener("input", e => {
+        if (!goal.notes) goal.notes = {};
+        goal.notes[key] = e.target.value;
+        save();
+      });
+    } else if (state.tab === "calendar") {
+      const cells = [];
+      for (let i = 27; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        cells.push(todayKey(d));
+      }
+      el.innerHTML = `
+        <div class="card">
+          <h2>📅 Últimos 28 dias</h2>
+          <p class="muted">Dias em destaque são os que você cumpriu todos os itens.</p>
+          <div class="calendar-grid" style="grid-template-columns:repeat(7,1fr);">
+            ${cells.map(k => `<div class="cal-cell ${goal.checkedDays[k] ? "done" : ""} ${k === key ? "selected" : ""}">${k.slice(8)}/${k.slice(5, 7)}</div>`).join("")}
+          </div>
+        </div>
+      `;
+    } else if (state.tab === "progress") {
+      const done = Object.keys(goal.checkedDays).length;
+      const pct = Math.min(100, Math.round((done / goal.targetDays) * 100));
+      el.innerHTML = `
+        <div class="card">
+          <h2>📈 ${esc(goal.name)}</h2>
+          <p class="muted">${done} de ${goal.targetDays} dias concluídos (${pct}%)</p>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          <h3 style="margin-top:14px;">Seu nível atual</h3>
+          <div class="pill-row">
+            ${levels.map((l, i) => `<button class="pill ${lvlIdx === i + 1 ? "active" : ""}" data-custom-lvl="${i + 1}">Nível ${i + 1}</button>`).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:flex-start;margin-top:14px;">
+            <button class="btn secondary" id="editGoalBtn">Editar meta</button>
+            <button class="btn danger" id="deleteGoalBtn">Excluir meta</button>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll("[data-custom-lvl]").forEach(b => b.addEventListener("click", () => { goal.level = Number(b.dataset.customLvl); save(); render(); }));
+      document.getElementById("editGoalBtn").addEventListener("click", () => openEditor(goal.id));
+      document.getElementById("deleteGoalBtn").addEventListener("click", () => {
+        if (confirm(`Excluir a meta "${goal.name}" e todo o seu histórico?`)) {
+          state.custom = state.custom.filter(g => g.id !== goal.id);
+          delete state.confidence[goal.id];
+          state.goal = "diet";
+          save(); render();
+        }
+      });
+    } else {
+      el.innerHTML = `
+        <div class="card">
+          <h2>📖 Escada de micro-passos</h2>
+          <p class="muted">Suba de nível só quando o atual estiver fácil e sua confiança estiver alta por vários dias seguidos.</p>
+          ${levels.map((l, i) => `
+            <div class="guide-item">
+              <strong>Nível ${i + 1} — ${esc(l.name)}${lvlIdx === i + 1 ? " (atual)" : ""}</strong>
+              ${l.desc ? `<p class="muted">${esc(l.desc)}</p>` : ""}
+            </div>
+          `).join("")}
+        </div>
+        <div class="card">
+          <h2>🧭 Como aplicar Bandura</h2>
+          <div class="guide-item"><strong>Metas proximais</strong><p class="muted">Foque no passo de hoje, não no resultado final. Cada dia cumprido é uma experiência de domínio.</p></div>
+          <div class="guide-item"><strong>Automonitoramento</strong><p class="muted">Marque os itens e a confiança todos os dias. Ver o histórico reforça a sensação de progresso.</p></div>
+          <div class="guide-item"><strong>Modelagem</strong><p class="muted">Observe alguém parecido com você fazendo isso. Isso aumenta a crença de que você também consegue.</p></div>
+          <div class="guide-item"><strong>Ajuste do desafio</strong><p class="muted">Confiança baixa pede um passo menor. Confiança alta e estável pede o próximo nível.</p></div>
+        </div>
+      `;
+    }
+  }
+
+  function parseLevels(text) {
+    return text.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const m = l.split(/\s+[—–-]\s+|:\s+/);
+      return { name: m[0].trim(), desc: m.slice(1).join(" — ").trim() };
+    });
+  }
+
+  function openEditor(id) {
+    editingId = id;
+    state.view = "edit";
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function renderEditor(el) {
+    const g = editingId ? findCustom(editingId) : null;
+    const levelsText = g ? g.levels.map(l => l.desc ? `${l.name} — ${l.desc}` : l.name).join("\n") : "";
+    el.innerHTML = `
+      <div class="card">
+        <h2>${g ? "✏️ Editar meta" : "➕ Nova meta"}</h2>
+        <p class="muted">Defina passos pequenos e diários. Quanto mais concreto o item, mais fácil é cumprir e acompanhar.</p>
+        <div class="row">
+          <div style="flex:0 0 70px;">
+            <label class="field-label" for="gEmoji">Ícone</label>
+            <input type="text" id="gEmoji" maxlength="4" value="${esc(g ? g.emoji : "🎯")}" />
+          </div>
+          <div>
+            <label class="field-label" for="gName">Nome da meta</label>
+            <input type="text" id="gName" placeholder="Ex: Meditação" value="${esc(g ? g.name : "")}" />
+          </div>
+        </div>
+        <label class="field-label" for="gWhy">Por que isso importa para você? (opcional)</label>
+        <input type="text" id="gWhy" placeholder="Aparece como lembrete na aba Hoje" value="${esc(g ? g.why || "" : "")}" />
+        <div class="row">
+          <div>
+            <label class="field-label" for="gDays">Duração (dias)</label>
+            <input type="number" id="gDays" min="1" max="365" value="${g ? g.targetDays : 30}" />
+          </div>
+          <div>
+            <label class="field-label" for="gColor">Cor</label>
+            <input type="color" id="gColor" value="${esc(g ? g.color : "#7c3aed")}" />
+          </div>
+        </div>
+        <label class="field-label" for="gItems">Itens do dia (um por linha)</label>
+        <textarea id="gItems" rows="4" placeholder="Ex:&#10;Meditar 5 minutos&#10;Anotar como me senti">${esc(g ? g.items.join("\n") : "")}</textarea>
+        <div class="field-hint">O dia conta como cumprido quando todos os itens estão marcados.</div>
+        <label class="field-label" for="gLevels">Níveis (um por linha, "Nome — descrição")</label>
+        <textarea id="gLevels" rows="4" placeholder="Ex:&#10;Começo — 2 minutos por dia&#10;Ritmo — 5 minutos por dia&#10;Domínio — 10 minutos sem lembrete">${esc(levelsText)}</textarea>
+        <div class="field-hint">Comece fácil: o primeiro nível deve ser algo que você tem certeza de que consegue.</div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:14px;">
+          <button class="btn" id="saveGoalBtn">Salvar meta</button>
+          <button class="btn secondary" id="cancelGoalBtn">Cancelar</button>
+        </div>
+        <p class="muted" id="editorError" style="color:#b91c1c;"></p>
+      </div>
+    `;
+    document.getElementById("cancelGoalBtn").addEventListener("click", () => { state.view = null; editingId = null; render(); });
+    document.getElementById("saveGoalBtn").addEventListener("click", () => {
+      const name = document.getElementById("gName").value.trim();
+      if (!name) {
+        document.getElementById("editorError").textContent = "Dê um nome para a meta.";
+        return;
+      }
+      const data = {
+        name,
+        emoji: document.getElementById("gEmoji").value.trim() || "🎯",
+        why: document.getElementById("gWhy").value.trim(),
+        targetDays: Math.min(365, Math.max(1, Number(document.getElementById("gDays").value) || 30)),
+        color: document.getElementById("gColor").value || "#7c3aed",
+        items: document.getElementById("gItems").value.split("\n").map(s => s.trim()).filter(Boolean),
+        levels: parseLevels(document.getElementById("gLevels").value)
+      };
+      if (g) {
+        Object.assign(g, data);
+        g.level = Math.min(g.level || 1, Math.max(1, g.levels.length));
+      } else {
+        const id = "c_" + Date.now().toString(36);
+        state.custom.push(Object.assign({ id, level: 1, checkedDays: {}, todayChecks: {}, notes: {}, createdAt: todayKey() }, data));
+        state.goal = id;
+        state.tab = "today";
+      }
+      state.view = null;
+      editingId = null;
+      save(); render();
+    });
+  }
+
+  // ---------- Backup local (arquivo) ----------
+  function renderSettings(el) {
+    const last = state.lastBackup;
+    const daysSince = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+    el.innerHTML = `
+      <div class="card">
+        <h2>💾 Backup</h2>
+        <p class="muted">Seus dados ficam só neste aparelho, sem nuvem. Exporte um arquivo de backup de vez em quando e guarde onde preferir. Para levar suas metas a outro aparelho, importe o arquivo lá.</p>
+        <p class="muted">${last ? `Último backup: ${formatDateBR(todayKey(new Date(last)))}${daysSince > 7 ? ` (há ${daysSince} dias)` : ""}.` : "Você ainda não fez nenhum backup."}</p>
+        <div class="btn-row" style="justify-content:flex-start;">
+          <button class="btn" id="exportBtn">Exportar backup</button>
+          <button class="btn secondary" id="importBtn">Importar backup</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none;" />
+        <p class="muted" id="backupMsg"></p>
+      </div>
+      <div class="card">
+        <h2>📲 Instalar no celular</h2>
+        <p class="muted">No iPhone, abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android, use o menu do Chrome e "Instalar app". Depois de instalado, o app funciona sem internet.</p>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button class="btn secondary" id="closeSettingsBtn">Voltar</button>
+      </div>
+    `;
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => { state.view = null; render(); });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      state.lastBackup = new Date().toISOString();
+      save();
+      const payload = { app: "minhas-metas", version: 1, exportedAt: state.lastBackup, data: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `metas-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      render();
+    });
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const msg = document.getElementById("backupMsg");
+        let data;
+        try {
+          const parsed = JSON.parse(reader.result);
+          data = parsed && parsed.app === "minhas-metas" ? parsed.data : parsed;
+        } catch (err) {
+          data = null;
+        }
+        if (!data || typeof data !== "object" || !(data.diet || data.exercise || data.reading || data.custom)) {
+          msg.textContent = "Esse arquivo não parece ser um backup deste app.";
+          return;
+        }
+        if (!confirm("Importar este backup vai substituir todos os dados atuais deste aparelho. Continuar?")) return;
+        state = data;
+        normalizeState();
+        state.view = "settings";
+        save();
+        render();
+        document.getElementById("backupMsg").textContent = "Backup importado com sucesso.";
+      };
+      reader.readAsText(file);
+    });
   }
 
   function renderDiet(el) {
@@ -944,20 +1428,41 @@
     }
   }
 
-  document.querySelectorAll(".goal-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.goal = btn.dataset.setGoal;
-      save(); render();
-    });
-  });
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.tab = btn.dataset.tab;
+      state.view = null;
+      editingId = null;
       save(); render();
     });
   });
+  document.getElementById("settingsBtn").addEventListener("click", () => {
+    state.view = state.view === "settings" ? null : "settings";
+    render();
+  });
 
   render();
+
+  // Recarrega o "dia de hoje" quando o app volta para a frente depois da meia-noite
+  let lastRenderedDay = todayKey();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && todayKey() !== lastRenderedDay) {
+      lastRenderedDay = todayKey();
+      render();
+    }
+  });
+
+  // Pede ao navegador para não apagar os dados locais por falta de espaço
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  // App instalável e offline (só funciona servido por http/https, não abrindo o arquivo direto)
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
 
   // Gera um ícone PNG 180x180 real via Canvas para o iPhone (iOS não aceita SVG no apple-touch-icon)
   (function generateGoalsIcon() {
